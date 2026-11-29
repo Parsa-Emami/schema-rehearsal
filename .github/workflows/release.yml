@@ -29,11 +29,11 @@ jobs:
           RELEASE_TAG: ${{ github.ref_name }}
         run: python3 scripts/release.py "$RELEASE_TAG"
       - name: Attest build provenance
-        uses: actions/attest@59d89421af93a897026c735860bf21b6eb4f7b26
+        uses: actions/attest@1e69f48acb82d1966a394da916b4c1698aa569d6
         with:
           subject-path: ${{ steps.build.outputs.archive }}
       - name: Attest SBOM
-        uses: actions/attest@59d89421af93a897026c735860bf21b6eb4f7b26
+        uses: actions/attest@1e69f48acb82d1966a394da916b4c1698aa569d6
         with:
           subject-path: ${{ steps.build.outputs.archive }}
           sbom-path: dist/sbom.cdx.json
