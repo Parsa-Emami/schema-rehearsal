@@ -1,4 +1,6 @@
+import json
 import unittest
+from pathlib import Path
 from community_metrics import REPOSITORY
 from maintenance_health import assess, release_inventory
 
@@ -45,3 +47,31 @@ class MaintenanceTests(unittest.TestCase):
             assess(CHECKS, SHA, SHA, REPO | {"open_issues_count": 1}, [], [])
         with self.assertRaises(ValueError):
             assess(CHECKS, "main", SHA, REPO, [], [])
+
+    def test_scheduled_reporting_is_read_only_and_separate_from_publication(self):
+        root = Path(__file__).resolve().parents[1]
+        workflow = (root / ".github/workflows/ci.yml").read_text(encoding="utf-8")
+        self.assertIn("cron: '23 4 * * 1'", workflow)
+        report_job = workflow.split("  maintenance-report:", 1)[1]
+        self.assertIn("needs: [tests, archive-platforms, supply-chain]", report_job)
+        self.assertIn("contents: read", report_job)
+        self.assertIn("github.ref == 'refs/heads/main'", report_job)
+        self.assertNotIn("contents: write", report_job)
+        self.assertNotIn("gh release create", report_job)
+        self.assertIn("if-no-files-found: error", report_job)
+
+    def test_debt_registry_records_unresolved_acceptance(self):
+        root = Path(__file__).resolve().parents[1]
+        registry = json.loads((root / "docs/evidence/r18-technical-debt.json").read_text(encoding="utf-8"))
+        self.assertEqual(registry["registry_version"], 1)
+        items = registry["items"]
+        self.assertEqual(len(items), len({item["id"] for item in items}))
+        for item in items:
+            self.assertIn(item["priority"], ("P0", "P1", "P2"))
+            self.assertTrue(item["requirement"].strip())
+            self.assertIn(item["status"], ("open", "closed"))
+            if item["status"] == "closed":
+                self.assertTrue(item["closure_evidence"])
+        by_id = {item["id"]: item for item in items}
+        self.assertIn("D01", by_id)
+        self.assertIn("D02", by_id)
