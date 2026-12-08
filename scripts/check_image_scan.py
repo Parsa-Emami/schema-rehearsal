@@ -8,7 +8,7 @@ from datetime import datetime, timezone
 import sys
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-from contracts import read_document
+from contracts import read_bytes, bounded_tree, unique_object, reject_constant
 from rehearse import IMAGE
 
 
@@ -20,7 +20,8 @@ def assess(document):
     results = document.get("Results")
     if not isinstance(results, list) or not results:
         raise ValueError("missing image scan results")
-    if not any(item.get("Class") == "os-pkgs" and item.get("Type") for item in results):
+    if not any(item.get("Class") == "os-pkgs" and item.get("Type")
+               and isinstance(item.get("Packages"), list) and item["Packages"] for item in results):
         raise ValueError("missing OS package coverage")
     findings = {}
     for item in results:
@@ -45,12 +46,15 @@ def main():
     parser.add_argument("report", type=Path)
     args = parser.parse_args()
     try:
-        result = assess(read_document(args.report, limit=16 * 1024 * 1024))
-        result["scan_report_sha256"] = hashlib.sha256(args.report.read_bytes()).hexdigest()
+        raw = read_bytes(args.report, limit=16 * 1024 * 1024)
+        report = bounded_tree(json.loads(raw.decode("utf-8"), object_pairs_hook=unique_object,
+                                         parse_constant=reject_constant))
+        result = assess(report)
+        result["scan_report_sha256"] = hashlib.sha256(raw).hexdigest()
         result["checked_at_utc"] = datetime.now(timezone.utc).isoformat()
         print(json.dumps(result, sort_keys=True))
         return int(result["status"] == "blocked")
-    except (OSError, ValueError, KeyError, TypeError, AttributeError):
+    except (OSError, ValueError, KeyError, TypeError, AttributeError, RecursionError):
         print(json.dumps({"status": "error", "error": "invalid_or_missing_scan_evidence"}))
         return 2
 
