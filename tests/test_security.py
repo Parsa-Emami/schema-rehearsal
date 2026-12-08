@@ -79,6 +79,17 @@ class SecurityRegression(unittest.TestCase):
         with self.assertRaises(ContractError):
             validate_request(value)
 
+    def test_checked_in_main_ruleset(self):
+        ruleset = json.loads((ROOT / ".github/rulesets/main.json").read_text())
+        self.assertEqual(ruleset["enforcement"], "active")
+        self.assertEqual(ruleset["bypass_actors"], [])
+        rules = {rule["type"]: rule for rule in ruleset["rules"]}
+        self.assertTrue({"deletion", "non_fast_forward", "pull_request", "required_status_checks"} <= set(rules))
+        required = rules["required_status_checks"]["parameters"]
+        self.assertTrue(required["strict_required_status_checks_policy"])
+        self.assertEqual({c["context"] for c in required["required_status_checks"]},
+                         {"Local tests", "Dependency and secret checks"})
+
     def test_evidence_hash_and_tamper(self):
         with tempfile.TemporaryDirectory() as tmp:
             path = Path(tmp) / "report.json"
@@ -106,7 +117,8 @@ class LivePrivilegeTests(unittest.TestCase):
                 self.assertEqual(db.query(sql, "sr-client").returncode, 0)
             self.assertEqual(db.query("SELECT current_user;", "sr-client").stdout.strip(), "sr_reader")
             for sql in ("DROP TABLE privilege_test;", "INSERT INTO privilege_test VALUES (2);",
-                        "CREATE TABLE forbidden(id integer);", "CREATE ROLE forbidden;"):
+                        "CREATE TABLE forbidden(id integer);", "CREATE TEMP TABLE forbidden(id integer);",
+                        "CREATE ROLE forbidden;"):
                 self.assertNotEqual(db.query(sql, "sr-client").returncode, 0)
             self.assertNotEqual(db.query("CREATE ROLE forbidden;").returncode, 0)
             self.assertEqual(db.value("SELECT count(*) FROM pg_roles WHERE rolname IN ('sr_owner','sr_reader') AND rolsuper;"), "0")
