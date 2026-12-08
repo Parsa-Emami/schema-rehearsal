@@ -32,3 +32,5 @@ The required Local tests job builds the prepared image, scans it by local tag an
 ## Remaining publication gates
 
 Promoted runtime CI and CodeQL, actual runtime SBOM review, independent image provenance and security review, active branch rules, independent human acceptance, main merge/main push CI, real signed draft artifacts, maintainer publication decision and live Pages acceptance are open. The previous experiment did not create a release, and this implementation does not create a tag or claim public beta publication.
+
+The subsequent main acceptance passed; see [R15 main evidence](evidence/r15-main-acceptance.json). Signed release and independent acceptance remain open.
