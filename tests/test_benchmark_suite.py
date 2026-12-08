@@ -50,7 +50,7 @@ class StatisticsTests(unittest.TestCase):
         trial = {"startup_ms": 10, "seed_ms": 5, "rehearsal_ms": 30, "cleanup_ms": 5,
                  "total_ms": 50, "migration_ms": 20, "container_cpu_ms": None,
                  "container_memory_peak_bytes": None, "query_latency_ms": [2, 4],
-                 "query_invocations": 2, "workload_seconds": 0.5}
+                 "query_invocations": 2, "workload_seconds": 0.5, "image": "sha256:" + "a" * 64}
         with patch("benchmark_suite.live_trial", return_value=trial):
             case = live_case("additive", 100, 1, 3)
         self.assertEqual(case["metrics"]["query_latency_ms"]["n"], 6)
