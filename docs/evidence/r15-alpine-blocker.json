@@ -1,0 +1,33 @@
+{
+  "evidence_version": 1,
+  "run": "https://github.com/Parsa-Emami/schema-rehearsal/actions/runs/48006330360",
+  "pr_head": "777c6da9e90ea99a591813d4fadd2d40b4b68d1d",
+  "image": "postgres@sha256:5f667e716d3899b935aa34bea216fafc64aab6aa26636dae2db76881b526e614",
+  "scan_job": 147273328910,
+  "scan_report_sha256": "474d88c2e33b39d722d34d0135e23f3bc81be29d694c123f08f1d1c751f47bbf",
+  "checked_at_utc": "2026-12-08T06:56:34.844500+00:00",
+  "counts": {
+    "CRITICAL": 1,
+    "HIGH": 25,
+    "MEDIUM": 31,
+    "LOW": 3,
+    "UNKNOWN": 1
+  },
+  "blocking_component": {
+    "name": "stdlib",
+    "version": "v1.24.6",
+    "critical": "CVE-2025-68121",
+    "attribution": "All remaining HIGH/CRITICAL tuples identify Go stdlib; gosu is a likely source from upstream recipe, not yet proven by scan target paths."
+  },
+  "live_job": 147273328631,
+  "live_suite": {
+    "tests": 66,
+    "failures": 1,
+    "failing_test": "test_constraint",
+    "reported_status": "execution_error",
+    "root_cause": "unknown"
+  },
+  "project_sbom_schema_validation": "passed",
+  "codeql": "passed",
+  "status": "blocked"
+}
