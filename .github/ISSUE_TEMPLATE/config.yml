@@ -1,0 +1,8 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Security reporting
+    url: https://github.com/Parsa-Emami/schema-rehearsal/security
+    about: Report suspected vulnerabilities privately; do not open a public issue.
+  - name: Documentation and contribution guide
+    url: https://parsa-emami.github.io/schema-rehearsal/
+    about: Start with the local synthetic quickstart and contribution instructions.
