@@ -4,7 +4,7 @@ The suite measures real local operations on synthetic data. It does not predict 
 
 ## Run
 
-Use Python 3.11+ from the repository root. The live mode additionally needs the pinned PostgreSQL image and trusted local Docker daemon described in [R07](r07-rehearsal.md).
+Use Python 3.11+ from the repository root. The live mode additionally needs the prepared non-root PostgreSQL runtime and trusted local Docker daemon described in [R07](r07-rehearsal.md).
 
 ```sh
 python3 benchmark_suite.py run --mode offline --iterations 30 --output /tmp/sr-offline.json
@@ -12,7 +12,7 @@ python3 benchmark_suite.py run --mode all --iterations 30 --repetitions 3 --outp
 python3 benchmark_suite.py run --mode all --iterations 2 --repetitions 1 --smoke
 ```
 
-Use fresh output paths outside the checkout. Smoke is a correctness check and is not eligible for regression comparisons. Non-smoke runs require at least 20 offline iterations and three live repetitions, bounded to 200 and 10 respectively. Each live repetition uses a fresh isolated container; Docker image download is excluded.
+Use fresh output paths outside the checkout. Smoke is a correctness check and is not eligible for regression comparisons. Non-smoke runs require at least 20 offline iterations and three live repetitions, bounded to 200 and 10 respectively. Each live repetition uses a fresh isolated container; Docker image preparation is excluded.
 
 ## Corpus
 
@@ -52,3 +52,5 @@ Run both revisions with identical parameters on the same quiet, controlled host.
 The required Local tests job executes the full synthetic corpus with 20 offline iterations and three live repetitions per case, publishing actual JSON measurements in the job log. Shared GitHub runners are not stable benchmark hosts, so no cross-run timing threshold is enforced there. The tests cover percentile calculations, deterministic fixtures, regression classification, incompatible reports, cgroup counter handling and CLI export. Do not claim measured results until the relevant run succeeds. No speculative optimization was applied; profile a reproducible bottleneck before changing engine behavior.
 
 R12 [hosted corpus passed](https://github.com/Parsa-Emami/schema-rehearsal/actions/runs/47998721246); see the [measured summary](evidence/r12-hosted-summary.json). Independent reproduction and controlled-host before/after comparison remain pending.
+
+R15-CLOSURE-03 records actual local image ID, base and recipe hash; historical pre-promotion reports cannot be compared as identical runtime configurations.
