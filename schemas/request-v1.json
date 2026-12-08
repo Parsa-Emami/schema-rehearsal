@@ -24,6 +24,11 @@
                   "maxLength": 256
                 },
                 "uniqueItems": true
+              },
+              "propertyNames": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 256
               }
             },
             "after": {
@@ -36,6 +41,11 @@
                   "maxLength": 256
                 },
                 "uniqueItems": true
+              },
+              "propertyNames": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 256
               }
             },
             "required_by_old_client": {
@@ -48,6 +58,11 @@
                   "maxLength": 256
                 },
                 "uniqueItems": true
+              },
+              "propertyNames": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 256
               }
             },
             "lock_ms": {
