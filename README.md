@@ -4,7 +4,7 @@
 
 SchemaRehearsal evaluates migration evidence locally and runs fixed synthetic PostgreSQL experiments in disposable containers. It helps database and backend engineers explore schema changes, data preservation, old-client compatibility and lock observations.
 
-**Development status:** experimental, not a stable release. R07–R14 hosted checks passed; independent human acceptance, external image assurance, main merge and release verification remain open. See the [roadmap](ROADMAP.md) and [evidence registry](docs/evidence/r13-registry.json). Development-candidate features described here become available on main only after merge.
+**Development status:** experimental, not a stable release. R07–R14 hosted checks passed; R15 packaging passed but image security blocked the beta; independent human acceptance, external image assurance, main merge and release verification remain open. See the [roadmap](ROADMAP.md) and [evidence registry](docs/evidence/r13-registry.json). Development-candidate features described here become available on main only after merge.
 
 ## Quickstart
 
@@ -49,7 +49,7 @@ No arbitrary SQL, production connections, full Flyway/Liquibase/Atlas runtime, H
 | [Live PostgreSQL](docs/r07-rehearsal.md) | [Migration integration](docs/r10-integrations.md) |
 | [Experimental workspace](docs/r09-workspace.md) | [Benchmark methodology](docs/r12-benchmark.md) |
 | [Troubleshooting](docs/troubleshooting.md) | [Architecture](docs/architecture.md) · [Threat model](docs/threat-model.md) |
-| [Developer guide](docs/development.md) | [Release verification](docs/release.md) · [Beta release engineering](docs/r15-beta-release.md) · [Independent acceptance](docs/r13-acceptance.md) |
+| [Developer guide](docs/development.md) | [Release verification](docs/release.md) · [Beta release engineering](docs/r15-beta-release.md) · [Release blocker remediation](docs/r15-closure.md) · [Independent acceptance](docs/r13-acceptance.md) |
 
 [Documentation portal](https://parsa-emami.github.io/schema-rehearsal/) · [Measured hosted benchmark summary](docs/evidence/r12-hosted-summary.json)
 
