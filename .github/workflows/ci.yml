@@ -22,6 +22,20 @@ jobs:
         env:
           SR_RUN_POSTGRES: '1'
         run: python3 -m unittest discover -s tests -v
+      - name: Workspace contract and parser tests
+        run: node --test tests/workspace.test.cjs
+      - name: Workspace browser acceptance
+        run: |
+          python3 -m http.server 8765 --bind 127.0.0.1 > /tmp/sr-http.log 2>&1 &
+          server=$!
+          trap 'kill "$server" 2>/dev/null || true' EXIT
+          for i in {1..50}; do
+            if curl -fsS http://127.0.0.1:8765/tests/workspace-browser.html >/dev/null; then break; fi
+            sleep 0.2
+          done
+          timeout 45 google-chrome --headless --no-sandbox --disable-gpu --disable-dev-shm-usage --virtual-time-budget=15000 --dump-dom http://127.0.0.1:8765/tests/workspace-browser.html > /tmp/sr-browser.html
+          cat /tmp/sr-browser.html
+          grep -F '<p id="result">PASS_WORKSPACE_BROWSER</p>' /tmp/sr-browser.html
       - run: git show --format= --check HEAD
   supply-chain:
     name: Dependency and secret checks
