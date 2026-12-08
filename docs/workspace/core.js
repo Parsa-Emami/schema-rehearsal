@@ -43,7 +43,7 @@
   // JSON.parse handles string escapes; the scanner enforces structure/depth.
   function parse(text) {
     if (typeof text !== "string" || new TextEncoder().encode(text).length > limit) throw Error("Report exceeds 2 MiB");
-    let pos = 0;
+    let pos = 0, nodes = 0;
     const ws = () => { while (pos < text.length && /[ \t\r\n]/.test(text[pos])) pos++; };
     function fail() { throw Error("Invalid JSON"); }
     function string() {
@@ -56,7 +56,7 @@
       fail();
     }
     function value(depth) {
-      if (depth > 64) throw Error("JSON nesting limit exceeded");
+      if (depth > 64 || ++nodes > 100000) throw Error("JSON complexity limit exceeded");
       ws();
       const ch = text[pos];
       if (ch === '"') return string();
