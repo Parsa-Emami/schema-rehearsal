@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'none'; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
+  <meta name="referrer" content="no-referrer">
+  <title>SchemaRehearsal — Evidence workspace</title>
+  <link rel="stylesheet" href="workspace.css">
+  <script defer src="schemas.js"></script>
+  <script defer src="core.js"></script>
+  <script defer src="workspace.js"></script>
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+  <header><div class="shell masthead"><a href="../index.html" class="brand">Schema<span>Rehearsal</span></a><span class="tag">LOCAL WORKSPACE / V1</span></div></header>
+  <main id="main" class="shell">
+    <section class="hero">
+      <p class="eyebrow">MIGRATION ASSURANCE / EXPERIMENTAL</p>
+      <h1>Understand the change<br>before it ships.</h1>
+      <p>Inspect schema, data integrity, client compatibility and observed lock bounds. Reports stay in this browser session; no uploads, tracking or database access.</p>
+    </section>
+    <section class="panel" aria-labelledby="import-title">
+      <h2 id="import-title">01 / Evidence source</h2>
+      <p>Import a v1 JSON report (up to 2 MiB), or explore a clearly labelled illustrative report.</p>
+      <div class="actions">
+        <label for="report-file">Report file</label><input id="report-file" type="file" accept=".json,application/json">
+        <button id="demo" type="button">Load illustrative demo</button><button id="clear" type="button" class="secondary">Clear</button>
+      </div>
+      <p id="message" role="status" aria-live="polite">No report loaded.</p>
+    </section>
+    <section id="report" hidden aria-labelledby="report-title">
+      <div class="report-heading"><div><p id="source" class="eyebrow"></p><h2 id="report-title" tabindex="-1">Evidence report</h2></div><span id="status" class="status"></span></div>
+      <div id="metrics" class="metrics"></div>
+      <div class="grid">
+        <section class="panel"><h3>Schema comparison</h3><div id="schema"></div></section>
+        <section class="panel"><h3>Data integrity</h3><div id="integrity"></div></section>
+        <section class="panel"><h3>Lock observations</h3><div id="locks"></div></section>
+        <section class="panel"><h3>Client compatibility</h3><div id="clients"></div></section>
+      </div>
+      <section class="panel"><h3>Findings explorer</h3><label for="filter">Filter finding codes</label><input id="filter" type="search" maxlength="100" placeholder="e.g. column_removed"><p id="finding-count" role="status"></p><div id="findings"></div></section>
+      <details class="panel"><summary>Raw report JSON</summary><pre id="raw"></pre></details>
+    </section>
+    <section class="panel builder" aria-labelledby="builder-title">
+      <h2 id="builder-title">02 / Configure a rehearsal</h2>
+      <p>Build a validated synthetic request. Download it, run the CLI locally, and import the resulting report. This page never executes SQL.</p>
+      <form id="fixture-form">
+        <div class="fields">
+          <label>Scenario<select id="scenario"><option>additive</option><option>destructive</option><option>index</option><option>foreign-key</option><option>constraint</option><option>data-change</option><option>rollback</option></select></label>
+          <label>Rows per table<input id="rows" type="number" min="1" max="10000" step="1" value="250" required></label>
+          <label>Workers<input id="workers" type="number" min="1" max="4" step="1" value="3" required></label>
+          <label>Artificial hold (ms)<input id="hold_ms" type="number" min="500" max="3000" step="1" value="2000" required></label>
+          <label>Query budget (ms)<input id="query_budget_ms" type="number" min="0" max="60000" step="1" value="10000" required></label>
+          <label>Lock budget (ms)<input id="lock_budget_ms" type="number" min="0" max="60000" step="1" value="10000" required></label>
+        </div>
+        <button type="submit">Download request JSON</button>
+      </form>
+      <p id="builder-message" role="status"></p>
+      <pre>python3 schema_rehearsal.py run request.json --output evidence.json</pre>
+    </section>
+    <aside class="panel note"><h2>Interpretation limits</h2><p>Imported reports are not authenticated. Lock intervals include sampling and process overhead; missing evidence is not a pass. Synthetic experiments are not production guarantees. Clear the workspace before sharing your screen.</p></aside>
+  </main>
+  <footer class="shell">SchemaRehearsal · Experimental R09 prototype · <a href="https://github.com/Parsa-Emami/schema-rehearsal">Source repository</a></footer>
+</body>
+</html>
