@@ -13,7 +13,8 @@ REPO = "https://github.com/Parsa-Emami/schema-rehearsal/blob/main/"
 GUIDES = ("README.md", "CONTRIBUTING.md", "SECURITY.md", "docs/getting-started.md",
           "docs/cli.md", "docs/python-api.md", "docs/troubleshooting.md",
           "docs/development.md", "docs/release.md", "docs/architecture.md",
-          "docs/adr/0002-local-contract-and-isolation.md")
+          "docs/adr/0002-local-contract-and-isolation.md", "docs/r15-beta-release.md",
+          "docs/beta-release-notes.md")
 HTML = ("docs/index.html", "docs/workspace/index.html")
 LINK = re.compile(r"\[[^\]\n]+\]\(([^)\s]+)\)")
 QUICKSTART = (("schema_rehearsal.py run examples/request-v1.json", 0, "ok"),
