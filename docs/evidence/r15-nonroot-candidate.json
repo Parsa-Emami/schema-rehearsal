@@ -1,0 +1,71 @@
+{
+  "evidence_version": 1,
+  "run": "https://github.com/Parsa-Emami/schema-rehearsal/actions/runs/48009402889",
+  "job": "https://github.com/Parsa-Emami/schema-rehearsal/actions/runs/48009402889/job/147283389869",
+  "pr_head": "86ead921a42b35d83c3c9d5b8faf941345ace91e",
+  "base_image": "postgres@sha256:5f667e716d3899b935aa34bea216fafc64aab6aa26636dae2db76881b526e614",
+  "local_image_id": "sha256:9a191c28941dc905de826202436e15bfd50b4d1832cf0933933cf8db0ceeb35c",
+  "scan_report_sha256": "b705beebfe3c378c66e22de3d432e550370e6eaea575d148a77b3286ed9375bd",
+  "checked_at_utc": "2026-12-08T07:18:59.200391+00:00",
+  "counts": {
+    "CRITICAL": 0,
+    "HIGH": 0,
+    "MEDIUM": 0,
+    "LOW": 0,
+    "UNKNOWN": 0
+  },
+  "seven_scenarios": [
+    {
+      "scenario": "additive",
+      "expected_outcome_passed": true,
+      "lock_wait_samples": 24
+    },
+    {
+      "scenario": "destructive",
+      "expected_outcome_passed": true,
+      "lock_wait_samples": 24
+    },
+    {
+      "scenario": "index",
+      "expected_outcome_passed": true,
+      "lock_wait_samples": 24
+    },
+    {
+      "scenario": "foreign-key",
+      "expected_outcome_passed": true,
+      "lock_wait_samples": 24
+    },
+    {
+      "scenario": "constraint",
+      "expected_outcome_passed": true,
+      "lock_wait_samples": 24
+    },
+    {
+      "scenario": "data-change",
+      "expected_outcome_passed": true,
+      "lock_wait_samples": 24
+    },
+    {
+      "scenario": "rollback",
+      "expected_outcome_passed": true,
+      "lock_wait_samples": 24
+    }
+  ],
+  "base_scan": {
+    "status": "blocked",
+    "job": 147283389376,
+    "counts": {
+      "CRITICAL": 1,
+      "HIGH": 25,
+      "MEDIUM": 31,
+      "LOW": 3,
+      "UNKNOWN": 1
+    },
+    "scan_targets": [
+      "usr/local/bin/gosu"
+    ]
+  },
+  "local_tests": "passed",
+  "codeql": "passed",
+  "limitations": "Observed experimental merged-filesystem scan and scenario evidence, not assurance of inherited layers or future local builds. Overall previous CI failed on direct base execution's scan. Promoted runtime CI is a separate gate."
+}
