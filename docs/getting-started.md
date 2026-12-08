@@ -27,7 +27,7 @@ The first and second commands exit 0; validation exits 0; the final run delibera
 
 ## Live synthetic rehearsal
 
-Acquire the digest-pinned PostgreSQL image using the command in [R07](r07-rehearsal.md). Docker must point to a trusted local daemon. The live engine starts an isolated temporary container, seeds two synthetic tables and runs fixed scenarios. Do not supply production data or arbitrary SQL.
+Prepare the reviewed non-root runtime using the command in [R07](r07-rehearsal.md). Docker must point to a trusted local daemon. The live engine starts an isolated temporary container, seeds two synthetic tables and runs fixed scenarios. Do not supply production data or arbitrary SQL.
 
 ```sh
 python3 schema_rehearsal.py upgrade examples/rehearsal.json --mode rehearse --output live-request.json
