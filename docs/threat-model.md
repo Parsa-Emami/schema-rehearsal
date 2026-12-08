@@ -17,3 +17,5 @@ The experimental R07 runner accepts only fixed synthetic scenarios, not arbitrar
 R07B rejects unknown, duplicate, oversized and out-of-range fixture fields; fixtures select fixed scenarios and bounded integer parameters only. The PostgreSQL image is digest-pinned. Independent image vulnerability and signature review remain release gates.
 
 R08 bounds file reads, rejects duplicate keys and invalid request structures before execution, validates reports and suppresses raw exception details. Evidence export refuses existing destinations and publishes through a same-directory hard link; use a trusted output directory and inspect offline identifiers before sharing. The local Python API is not a network trust boundary.
+
+R09 is a static client-side prototype with a restrictive CSP, bounded local file reads, duplicate-key rejection, text-only rendering and no telemetry or persistence. Imported reports are unauthenticated; use a trusted local origin for sensitive data. Browser and pilot acceptance remain pending.
