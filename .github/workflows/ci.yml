@@ -17,7 +17,7 @@ jobs:
           persist-credentials: false
       - run: python3 -m unittest discover -s tests -v
       - name: Pull PostgreSQL 16 image for synthetic acceptance
-        run: docker pull postgres:16
+        run: docker pull postgres@sha256:ce81150802644ddfac1db4da9e63be6f2a3818aa6ee98a7a28838aeea65dc37a
       - name: Run live PostgreSQL acceptance
         env:
           SR_RUN_POSTGRES: '1'
