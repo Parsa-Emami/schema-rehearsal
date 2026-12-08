@@ -55,3 +55,5 @@ python3 scripts/check_stable_readiness.py --commit "$(git rev-parse HEAD)"
 Exit 1 means blocked, 2 means malformed evidence; exit 0 means candidate-bound records are complete, not that signatures or independent reviewers have been authenticated. The CI validation-only mode validates record structure while gates are open. It does not bypass release policy. The stable-shaped v1.0.0 archive is built and tested in CI without a tag or publication.
 
 Require an actual published/verified beta, independent security/provenance and human acceptance, controlled benchmark and accessibility review, exact stable main acceptance, actual signed archive and SBOM, and maintainer decision. The current release workflow remains beta/rc draft-only; stable publication must be separately authorized after these gates are closed. See [R15 final runbook](r15-final.md) and [external acceptance protocol](r13-acceptance.md).
+
+See [R16 closure](r16-closure.md) for the first CI's clean-source rejection, corrective worktree and detached review ledger procedure.
