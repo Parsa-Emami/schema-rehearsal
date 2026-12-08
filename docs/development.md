@@ -4,7 +4,7 @@ The current implementation is Python standard library plus static HTML/CSS/JavaS
 
 ## Setup and checks
 
-From a clean checkout, use Python 3.11+, Git and Node.js for the browser contract tests. Live tests additionally require a trusted Linux Docker environment and the pinned image in [R07](r07-rehearsal.md).
+From a clean checkout, use Python 3.11+, Git and Node.js for the browser contract tests. Live tests additionally require a trusted Linux Docker environment and the prepared runtime in [R07](r07-rehearsal.md).
 
 ```sh
 python3 -m unittest discover -s tests -v
@@ -14,7 +14,7 @@ python3 scripts/acceptance.py
 python3 scripts/check_docs.py
 ```
 
-On POSIX, run the live suite after pulling the image:
+On POSIX, run the live suite after preparing the runtime:
 
 ```sh
 SR_RUN_POSTGRES=1 python3 -m unittest discover -s tests -v
