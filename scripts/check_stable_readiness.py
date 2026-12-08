@@ -9,7 +9,19 @@ from urllib.parse import urlsplit
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from contracts import read_document
 
-GATES = tuple(f"S{i:02d}" for i in range(1, 11))
+REQUIREMENTS = {
+    "S01": "Published and independently verified beta release",
+    "S02": "Exact stable candidate main CI, CodeQL and protected branch evidence",
+    "S03": "Independent product scope and architecture review (R01–R05)",
+    "S04": "Independent security, runtime provenance and package inventory review",
+    "S05": "Independent user onboarding and workspace pilot",
+    "S06": "Contract compatibility and supported-platform/accessibility review",
+    "S07": "Controlled-host benchmark comparison and reliability review",
+    "S08": "Upgrade/rollback and maintenance policy acceptance",
+    "S09": "Stable archive, SBOM and signed attestation verification",
+    "S10": "Maintainer approval of exact stable candidate and publication decision",
+}
+GATES = tuple(REQUIREMENTS)
 ROOT = Path(__file__).resolve().parents[1]
 
 
@@ -41,8 +53,8 @@ def assess(record, candidate=None):
     for gate in gates:
         if set(gate) != {"id", "requirement", "status", "reviewer", "evidence", "reviewed_commit"}:
             raise ValueError("invalid gate fields")
-        if not isinstance(gate["requirement"], str) or not gate["requirement"].strip():
-            raise ValueError("invalid requirement")
+        if gate["requirement"] != REQUIREMENTS[gate["id"]]:
+            raise ValueError("stable gate requirement changed")
         if gate["status"] == "open":
             if gate["reviewer"] is not None or gate["reviewed_commit"] is not None or gate["evidence"] != []:
                 raise ValueError("open gate must not claim approval")
