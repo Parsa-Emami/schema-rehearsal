@@ -12,3 +12,5 @@
 Run with synthetic data and ordinary user permissions. The prototype assumes the local fixture directory is controlled by its operator. Inputs provide observations and can omit evidence or misstate what happened; validation results do not establish provenance of input records. Real data connectors require a separate boundary review.
 
 [R11 and the release checklist](../ROADMAP.md) track acceptance beyond these controls.
+
+The experimental R07 runner accepts only fixed synthetic scenarios, not arbitrary SQL or production connections. It uses a trusted local Docker daemon and image, no published ports or host mounts, disabled container networking, bounded processes and cleanup. Docker privilege, mutable image tags and abrupt process termination remain risks; see [R07 limitations](r07-rehearsal.md).
