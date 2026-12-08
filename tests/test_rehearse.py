@@ -138,6 +138,7 @@ class PostgreSQLAcceptanceTests(unittest.TestCase):
         self.assertEqual(report["before"]["row_count"], 250)
         self.assertEqual(report["after"]["details_count"], 250)
         self.assertEqual(report["fixture"]["workers"], 3)
+        self.assertEqual(report["workload"]["baseline_workers"], 3)
         self.assertIn("lock_hold_budget_exceeded", {f["code"] for f in report["findings"]})
 
 
