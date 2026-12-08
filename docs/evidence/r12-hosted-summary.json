@@ -1,0 +1,74 @@
+{
+  "source_run": "https://github.com/Parsa-Emami/schema-rehearsal/actions/runs/47998721246",
+  "source_job": 147248338828,
+  "pr_head": "cf0906275168b9b73c08ad68cb4216fae46cfe4f",
+  "measured_checkout": "f352232cf132d8e415d272bcd74749fed50ec0ef",
+  "dirty": false,
+  "environment": {
+    "arch": "x86_64",
+    "cpu_model": "AMD EPYC 7763 64-Core Processor",
+    "docker_server": "28.0.4",
+    "logical_cpus": 4,
+    "memory_bytes": 16760320000,
+    "os": "Linux",
+    "python": "3.12.3",
+    "release": "7.0.0-1020-azure"
+  },
+  "offline_iterations": 20,
+  "live_repetitions": 3,
+  "offline": [
+    {
+      "id": "offline-1x8",
+      "core_p50_ms": 0.004879,
+      "api_p95_ms": 0.515422
+    },
+    {
+      "id": "offline-40x16",
+      "core_p50_ms": 0.07980899999999999,
+      "api_p95_ms": 5.206882
+    },
+    {
+      "id": "offline-250x32",
+      "core_p50_ms": 0.7861615,
+      "api_p95_ms": 49.683583
+    }
+  ],
+  "live": [
+    {
+      "id": "live-additive-100-1",
+      "total_p50_ms": 4337.552704000003,
+      "query_p95_ms": 2074.971,
+      "container_cpu_p50_ms": 2780.741,
+      "container_memory_peak_p50_bytes": 80523264
+    },
+    {
+      "id": "live-index-10000-1",
+      "total_p50_ms": 4513.051277000017,
+      "query_p95_ms": 2159.292,
+      "container_cpu_p50_ms": 2929.894,
+      "container_memory_peak_p50_bytes": 81375232
+    },
+    {
+      "id": "live-additive-10000-4",
+      "total_p50_ms": 5153.356203999976,
+      "query_p95_ms": 2445.777,
+      "container_cpu_p50_ms": 3655.738,
+      "container_memory_peak_p50_bytes": 91295744
+    },
+    {
+      "id": "live-destructive-100-1",
+      "total_p50_ms": 4364.573453999981,
+      "query_p95_ms": 2135.051,
+      "container_cpu_p50_ms": 2783.04,
+      "container_memory_peak_p50_bytes": 81731584
+    },
+    {
+      "id": "live-rollback-100-1",
+      "total_p50_ms": 4408.689026000019,
+      "query_p95_ms": 2072.487,
+      "container_cpu_p50_ms": 2799.445,
+      "container_memory_peak_p50_bytes": 81068032
+    }
+  ],
+  "limitations": "Extracted subset of actual hosted log. PR merge checkout differs from PR head. Artificial hold 2000 ms. No controlled-host or production claim."
+}
