@@ -2,6 +2,8 @@
 import argparse
 import json
 import math
+import re
+import sys
 from pathlib import Path
 import subprocess
 import threading
@@ -81,12 +83,21 @@ SELECT json_build_object(
 """
 
 
+def diagnostic_sqlstate(result):
+    """Extract only a bounded SQLSTATE, never raw SQL or stderr."""
+    match = re.search(r"(?m)^ERROR:\s+([0-9A-Z]{5}):", result.stderr)
+    return match.group(1) if match else "unknown"
+
+
 def run(args, sql=None, timeout=20):
     return subprocess.run(args, input=sql, text=True, capture_output=True,
                           timeout=timeout, check=False)
 
 
 class Sandbox:
+    image = IMAGE
+    runtime_options = ()
+
     def __init__(self):
         self.name = "schema-rehearsal-" + uuid.uuid4().hex
         self.created = False
@@ -100,7 +111,7 @@ class Sandbox:
                           "--memory", "512m", "--memory-swap", "512m", "--cpus", "1",
                           "--pids-limit", "128", "--security-opt", "no-new-privileges",
                           "--cap-drop", "NET_RAW", "--log-driver", "none",
-                          "--env", "POSTGRES_HOST_AUTH_METHOD=trust", IMAGE], timeout=30)
+                          "--env", "POSTGRES_HOST_AUTH_METHOD=trust", *self.runtime_options, self.image], timeout=30)
             if result.returncode:
                 raise RuntimeError("sandbox startup failed; pull the documented image first")
             deadline = time.monotonic() + 30
@@ -156,7 +167,7 @@ class Sandbox:
     def value(self, sql):
         result = self.query(sql)
         if result.returncode:
-            raise RuntimeError("sandbox evidence query failed")
+            raise RuntimeError("sandbox evidence query failed: SQLSTATE=" + diagnostic_sqlstate(result))
         return result.stdout.strip()
 
 
@@ -280,13 +291,13 @@ def rehearse_in_sandbox(db, scenario, budget, rows, worker_count, hold_ms, lock_
     after = json.loads(db.value(SNAPSHOT))
     committed = result.returncode == 0
     if committed != expected_commit:
-        raise RuntimeError("unexpected migration outcome")
+        raise RuntimeError("unexpected migration outcome: SQLSTATE=" + diagnostic_sqlstate(result))
     if not committed and "22012:" not in result.stderr:
         raise RuntimeError("unexpected rollback error; expected division by zero")
     if not committed and before != after:
         raise RuntimeError("failed migration did not preserve the baseline snapshot")
     report = {
-        "scenario": scenario, "postgres_version": version, "image": IMAGE,
+        "scenario": scenario, "postgres_version": version, "image": db.image,
         "fixture": {"rows": rows, "workers": worker_count, "hold_ms": hold_ms,
                     "query_budget_ms": budget, "lock_budget_ms": lock_budget},
         "before": before, "after": after,
@@ -333,7 +344,12 @@ def main():
                               fixture["lock_budget_ms"])
         else:
             report = rehearse(args.scenario, 5000 if args.query_budget_ms is None else args.query_budget_ms)
-    except (RuntimeError, OSError, ValueError, subprocess.TimeoutExpired):
+    except (RuntimeError, OSError, ValueError, subprocess.TimeoutExpired) as exc:
+        # Fixed internal diagnostics only; never echo filenames or user input.
+        if type(exc) is RuntimeError:
+            print(str(exc), file=sys.stderr)
+        else:
+            print("rehearsal failed: " + type(exc).__name__, file=sys.stderr)
         print(json.dumps({"status": "execution_error", "findings": []}))
         return 2
     print(json.dumps(report, sort_keys=True))
