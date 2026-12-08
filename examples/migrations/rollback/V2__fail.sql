@@ -1,0 +1,1 @@
+ALTER TABLE items ADD COLUMN note text; SELECT 1/0;
