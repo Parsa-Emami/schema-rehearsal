@@ -1,37 +1,60 @@
 # SchemaRehearsal
 
-Assess schema change evidence from isolated PostgreSQL rehearsals.
+**Rehearse schema changes. Inspect the evidence. Understand the failure before shipping.**
 
-**Status** Offline proof of concept plus experimental synthetic PostgreSQL rehearsal (R07 hosted acceptance passed; R08 hosted tests passed; R09 hosted tests passed; R10 restricted migration adapter hosted tests passed; R11 hosted tests passed; R12 measured hosted benchmark passed; R13 archive acceptance pending). See the [roadmap](ROADMAP.md) for product acceptance criteria and release status.
+SchemaRehearsal evaluates migration evidence locally and runs fixed synthetic PostgreSQL experiments in disposable containers. It helps database and backend engineers explore schema changes, data preservation, old-client compatibility and lock observations.
 
-## Overview
-
-Database and backend teams need evidence on data preservation, lock duration and old-client compatibility before a migration.
+**Development status:** experimental, not a stable release. R07–R13 hosted acceptance passed; independent human acceptance, external image assurance, main merge and release verification remain open. See the [roadmap](ROADMAP.md) and [evidence registry](docs/evidence/r13-registry.json). Development-candidate features described here become available on main only after merge.
 
 ## Quickstart
 
-Requires Python 3.11 or later. Use a system Python installation. The core uses only its standard library and reads local files.
-
+Requires Python 3.11+ and Git; no pip packages or account required. From a checkout containing this revision:
 
 ```sh
-git clone https://github.com/Parsa-Emami/schema-rehearsal.git
-cd schema-rehearsal
 python3 schema_rehearsal.py run examples/request-v1.json
-python3 check.py examples/pass.json
 python3 check.py examples/finding.json
-python3 -m unittest discover -s tests -v
 ```
 
-The legacy finding command deliberately exits with status 1 and reports `lock_budget_exceeded`.
+The first command exits 0; the second intentionally exits 1 and reports a removed column, a missing old-client column and a lock budget violation. Exit 2 means invalid input or execution/export failure. Offline lock timings are supplied, not measured.
 
-- [Independent acceptance protocol](docs/r13-acceptance.md)
-- [Benchmark and performance methodology](docs/r12-benchmark.md)
-- [Security hardening review](docs/r11-security-review.md)
-- [Migration integration](docs/r10-integrations.md)
-- [Experimental workspace](docs/r09-workspace.md)
-- [Live PostgreSQL rehearsal](docs/r07-rehearsal.md)
-- [CLI contract and examples](docs/cli.md)
-- [Architecture](docs/architecture.md) and [threat model](docs/threat-model.md)
-- [Project rules](RULES.md), [roadmap](ROADMAP.md), and [contributing](CONTRIBUTING.md)
-- [Security reporting](SECURITY.md) and [license](LICENSE)
-- [Published documentation](https://parsa-emami.github.io/schema-rehearsal/)
+For real measurements on synthetic data, acquire the pinned image using the [live rehearsal guide](docs/r07-rehearsal.md), then run:
+
+```sh
+python3 rehearse.py additive
+python3 rehearse.py destructive
+python3 rehearse.py rollback
+```
+
+Expected exit codes: 0, 1 and 1 respectively. The experiment deliberately holds a lock; it is not a production timing estimate.
+
+## Capabilities and scope
+
+| Capability | Scope |
+| --- | --- |
+| Offline analysis | Deterministic schema, compatibility and supplied lock findings |
+| PostgreSQL rehearsal | Seven fixed synthetic scenarios, snapshots, client probes and lock bounds |
+| Versioned interface | CLI and local Python API; JSON request/report v1 |
+| Workspace | Experimental static browser-based report explorer; no database access |
+| Migration import | Restricted Flyway-style files; reviewed SHA-256 plans; cumulative execution |
+| Evidence integrity | Raw byte digest comparison against a trusted hash |
+| Benchmarks | Synthetic corpus, observed timings, optional resource counters, regression comparison |
+
+No arbitrary SQL, production connections, full Flyway/Liquibase/Atlas runtime, HTTP API or security certification. The Docker host and local files must be trusted.
+
+## Documentation
+
+| Start here | Reference |
+| --- | --- |
+| [Installation and first report](docs/getting-started.md) | [CLI](docs/cli.md) · [Python API](docs/python-api.md) |
+| [Live PostgreSQL](docs/r07-rehearsal.md) | [Migration integration](docs/r10-integrations.md) |
+| [Experimental workspace](docs/r09-workspace.md) | [Benchmark methodology](docs/r12-benchmark.md) |
+| [Troubleshooting](docs/troubleshooting.md) | [Architecture](docs/architecture.md) · [Threat model](docs/threat-model.md) |
+| [Developer guide](docs/development.md) | [Release verification](docs/release.md) · [Independent acceptance](docs/r13-acceptance.md) |
+
+[Documentation portal](https://parsa-emami.github.io/schema-rehearsal/) · [Measured hosted benchmark summary](docs/evidence/r12-hosted-summary.json)
+
+## Contribute
+
+Run `python3 -m unittest discover -s tests -v` and follow the [developer guide](docs/development.md). See [contributing](CONTRIBUTING.md), [engineering rules](RULES.md) and [security reporting](SECURITY.md). Use synthetic data and disclose unsupported or untested paths.
+
+Licensed under [Apache-2.0](LICENSE).
