@@ -2,7 +2,7 @@
 
 Assess schema change evidence from isolated PostgreSQL rehearsals.
 
-**Status** Local proof of concept. See the [roadmap](ROADMAP.md) for product acceptance criteria and release status.
+**Status** Offline proof of concept plus experimental synthetic PostgreSQL rehearsal (R07 acceptance pending). See the [roadmap](ROADMAP.md) for product acceptance criteria and release status.
 
 ## Overview
 
@@ -23,6 +23,7 @@ python3 -m unittest discover -s tests -v
 
 The second command deliberately exits with status 1 and reports `lock_budget_exceeded`.
 
+- [Live PostgreSQL rehearsal](docs/r07-rehearsal.md)
 - [CLI contract and examples](docs/cli.md)
 - [Architecture](docs/architecture.md) and [threat model](docs/threat-model.md)
 - [Project rules](RULES.md), [roadmap](ROADMAP.md), and [contributing](CONTRIBUTING.md)
