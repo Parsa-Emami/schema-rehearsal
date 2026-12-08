@@ -3,6 +3,7 @@ import json
 from pathlib import Path
 
 from engine import evaluate
+from contracts import read_document, upgrade_legacy
 
 
 def unique_object(items):
@@ -19,12 +20,8 @@ def main():
     parser.add_argument("fixture", type=Path)
     options = parser.parse_args()
     try:
-        if options.fixture.stat().st_size > 2 * 1024 * 1024:
-            raise ValueError("fixture exceeds size limit")
-        data = json.loads(options.fixture.read_text(encoding="utf-8"),
-                          object_pairs_hook=unique_object)
-        if not isinstance(data, dict):
-            raise ValueError("fixture must be a JSON object")
+        data = read_document(options.fixture)
+        upgrade_legacy(data, "check")
         findings = evaluate(data, options.fixture)
     except (OSError, ValueError, TypeError, KeyError, AttributeError, RecursionError):
         print(json.dumps({"status": "invalid_input", "findings": []}))
