@@ -2,7 +2,7 @@
 
 Assess schema change evidence from isolated PostgreSQL rehearsals.
 
-**Status** Offline proof of concept plus experimental synthetic PostgreSQL rehearsal (R07 hosted acceptance passed; R08 contract verification pending). See the [roadmap](ROADMAP.md) for product acceptance criteria and release status.
+**Status** Offline proof of concept plus experimental synthetic PostgreSQL rehearsal (R07 hosted acceptance passed; R08 hosted tests passed; R09 experimental workspace pending acceptance). See the [roadmap](ROADMAP.md) for product acceptance criteria and release status.
 
 ## Overview
 
@@ -24,6 +24,7 @@ python3 -m unittest discover -s tests -v
 
 The legacy finding command deliberately exits with status 1 and reports `lock_budget_exceeded`.
 
+- [Experimental workspace](docs/r09-workspace.md)
 - [Live PostgreSQL rehearsal](docs/r07-rehearsal.md)
 - [CLI contract and examples](docs/cli.md)
 - [Architecture](docs/architecture.md) and [threat model](docs/threat-model.md)
