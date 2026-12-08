@@ -5,3 +5,5 @@ The CLI parses one local JSON document and delegates to a deterministic project-
 The repository uses synthetic fixtures at two boundaries. Unit tests call the evaluator, while process tests run the checked-in CLI. No product server or cloud service is required for these paths.
 
 The first integration planned for the product is described in [R07](../ROADMAP.md). Planned stack includes Java, Spring Boot, PostgreSQL, Testcontainers and OpenTelemetry. [ADR 0001](adr/0001-local-evidence.md) records the offline boundary for the proof of concept.
+
+The experimental R07 adapter uses an explicitly acquired PostgreSQL image, a network-isolated disposable container and fixed synthetic SQL through psql. See [R07 rehearsal](r07-rehearsal.md) for measurement limitations and pending acceptance. The offline evaluator remains independent.
