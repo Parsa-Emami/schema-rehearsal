@@ -26,3 +26,5 @@ Before public release, independently check the candidate commit, actual main CI,
 ## Current status
 
 Candidate packaging, verification and CI automation implemented. R15 packaging and product tests passed, but the previous image security gate failed. See [R15-CLOSURE](r15-closure.md). Replacement-image CI and scan, independent provenance, schema validation results, main merge, signed draft, review and public publication remain pending. R09 pilot and R13 independent human acceptance remain open. No release tag created.
+
+R15-CLOSURE-03 supersedes direct upstream execution with a [reviewed local runtime](r15-closure-03.md). The required Local tests job now scans the exact prepared image ID before full live acceptance. Earlier direct-image scan failures remain historical evidence. The source SBOM records the build base and recipe, while the runtime package SBOM is generated separately. No release has been created.
