@@ -123,6 +123,74 @@ jobs:
             image-scan-summary.json
           if-no-files-found: error
           retention-days: 7
+  candidate-security:
+    name: Experimental non-root PostgreSQL candidate
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@93cb6efe18208431cddfb8368fd83d5badbf9bfd
+        with:
+          persist-credentials: false
+      - name: Build reviewed derivative without network in build steps
+        run: |
+          docker pull "$(python3 -c 'from rehearse import IMAGE; print(IMAGE)')"
+          docker build --network none --pull=false --tag schema-rehearsal-postgres-candidate:ci containers/postgres-candidate
+          docker image inspect --format '{{.Id}}' schema-rehearsal-postgres-candidate:ci > candidate-id.txt
+          docker run --rm --network none --cap-drop ALL --security-opt no-new-privileges --entrypoint sh "$(cat candidate-id.txt)" -ec 'test "$(id -u)" = 70; test ! -e /usr/local/bin/gosu; test ! -L /usr/local/bin/su-exec'
+      - name: Scan exact local derivative
+        env:
+          TRIVY_LIST_ALL_PKGS: 'true'
+          TRIVY_IMAGE_SRC: docker
+        uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25
+        with:
+          image-ref: schema-rehearsal-postgres-candidate:ci
+          scan-type: image
+          scanners: vuln
+          format: json
+          output: candidate-scan.json
+          severity: UNKNOWN,LOW,MEDIUM,HIGH,CRITICAL
+          ignore-unfixed: 'false'
+          exit-code: '0'
+          cache: 'false'
+          version: v0.70.0
+      - name: Generate derivative SBOM
+        env:
+          TRIVY_IMAGE_SRC: docker
+        uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25
+        with:
+          image-ref: schema-rehearsal-postgres-candidate:ci
+          scan-type: image
+          format: cyclonedx
+          output: candidate-sbom.cdx.json
+          exit-code: '0'
+          cache: 'false'
+          skip-setup-trivy: 'true'
+          version: v0.70.0
+      - name: Check derivative scan
+        shell: bash
+        run: |
+          trivy --version > candidate-scanner.txt
+          python3 scripts/check_image_scan.py candidate-scan.json --candidate-image-id "$(cat candidate-id.txt)" | tee candidate-summary.json
+      - name: Exercise all seven synthetic scenarios on derivative
+        if: always() && hashFiles('candidate-id.txt') != ''
+        shell: bash
+        run: python3 scripts/probe_postgres_candidate.py "$(cat candidate-id.txt)" | tee candidate-probe.json
+      - name: Retain candidate evidence
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: postgres-candidate-experiment
+          path: |
+            candidate-id.txt
+            candidate-scan.json
+            candidate-sbom.cdx.json
+            candidate-scanner.txt
+            candidate-summary.json
+            candidate-probe.json
+          if-no-files-found: error
+          retention-days: 7
   supply-chain:
     name: Dependency and secret checks
     runs-on: ubuntu-24.04
