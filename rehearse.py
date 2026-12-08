@@ -132,17 +132,28 @@ class Sandbox:
             raise
 
     def __exit__(self, exc_type, exc, tb):
-        if self.created:
+        if not self.created:
+            return
+        # A timed-out remove can have succeeded at the daemon. Check absence
+        # before retrying; never delete containers other than this exact name.
+        for _ in range(2):
             try:
                 result = run(["docker", "rm", "-f", "-v", self.name], timeout=15)
-                if result.returncode:
-                    # --rm may already have removed it; confirm absence without relying on stderr.
-                    listing = run(["docker", "ps", "-a", "--filter", "name=^/" + self.name + "$",
-                                   "--format", "{{.Names}}"], timeout=10)
-                    if listing.returncode or listing.stdout.strip():
-                        raise RuntimeError("sandbox cleanup could not be confirmed")
-            finally:
-                self.created = False
+                if result.returncode == 0:
+                    self.created = False
+                    return
+            except (OSError, subprocess.TimeoutExpired):
+                pass
+            try:
+                listing = run(["docker", "ps", "-a", "--filter", "name=^/" + self.name + "$",
+                               "--format", "{{.Names}}"], timeout=10)
+                if listing.returncode == 0 and not listing.stdout.strip():
+                    self.created = False
+                    return
+            except (OSError, subprocess.TimeoutExpired):
+                pass
+        # Preserve ownership state so an explicit later cleanup can retry.
+        raise RuntimeError("sandbox cleanup could not be confirmed")
 
     def initialize_roles(self):
         result = self._query("CREATE ROLE sr_owner LOGIN NOSUPERUSER NOCREATEDB NOCREATEROLE NOREPLICATION; "
@@ -244,7 +255,7 @@ def rehearse_in_sandbox(db, scenario, budget, rows, worker_count, hold_ms, lock_
                     errors.append("query_failed")
                 else:
                     started.set()
-            except (OSError, subprocess.TimeoutExpired):
+            except (RuntimeError, OSError, ValueError, subprocess.TimeoutExpired):
                 errors.append("execution_failed")
                 return
             stop.wait(0.04)
@@ -260,7 +271,7 @@ def rehearse_in_sandbox(db, scenario, budget, rows, worker_count, hold_ms, lock_
                     wait_ages.append(max(0, sample["wait_ms"]))
                 if sample["held"]:
                     held_samples.append((start, end))
-            except (RuntimeError, OSError, ValueError, RecursionError, subprocess.TimeoutExpired):
+            except (RuntimeError, OSError, ValueError, KeyError, TypeError, RecursionError, subprocess.TimeoutExpired):
                 observer_errors.append("sampling_failed")
                 return
             stop.wait(0.04)
@@ -268,9 +279,11 @@ def rehearse_in_sandbox(db, scenario, budget, rows, worker_count, hold_ms, lock_
     workers = [threading.Thread(target=workload, args=(event,)) for event in baseline]
     workers.append(threading.Thread(target=observe))
     workload_start = time.monotonic()
-    for worker in workers:
-        worker.start()
+    started_workers = []
     try:
+        for worker in workers:
+            worker.start()
+            started_workers.append(worker)
         deadline = time.monotonic() + 8
         for event in baseline:
             if not event.wait(max(0, deadline - time.monotonic())):
@@ -283,14 +296,19 @@ def rehearse_in_sandbox(db, scenario, budget, rows, worker_count, hold_ms, lock_
         elapsed = round((time.monotonic() - start) * 1000, 3)
     finally:
         stop.set()
-        for worker in workers:
-            worker.join()
+        join_deadline = time.monotonic() + 25
+        for worker in started_workers:
+            worker.join(max(0, join_deadline - time.monotonic()))
+        if any(worker.is_alive() for worker in started_workers):
+            raise RuntimeError("workload shutdown could not be confirmed")
     workload_elapsed = time.monotonic() - workload_start
     if telemetry is not None:
         telemetry.update(query_latency_ms=list(latencies), workload_seconds=workload_elapsed,
                          execution_failures=errors.count("execution_failed"))
     if observer_errors:
         raise RuntimeError("lock sampling failed")
+    if "execution_failed" in errors:
+        raise RuntimeError("workload execution failed")
     after = json.loads(db.value(SNAPSHOT))
     committed = result.returncode == 0
     if committed != expected_commit:
