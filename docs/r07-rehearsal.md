@@ -4,16 +4,16 @@ Experimental live engine for disposable synthetic data, not a production migrati
 
 ## Run
 
-On a trusted local Docker host, acquire the official PostgreSQL 16 image by its pinned digest:
+On a trusted local Linux Docker host, prepare the reviewed non-root runtime. The script pulls the pinned PostgreSQL Alpine build base and builds a local derivative without gosu.
 
 ```sh
-docker pull postgres@sha256:5f667e716d3899b935aa34bea216fafc64aab6aa26636dae2db76881b526e614
+python3 scripts/prepare_runtime.py
 python3 rehearse.py additive
 python3 rehearse.py --fixture examples/rehearsal.json
 SR_RUN_POSTGRES=1 python3 -m unittest discover -s tests -p 'test_rehearse.py' -v
 ```
 
-The current development candidate uses the official PostgreSQL 16.16 Alpine image index, selected after R15 rejected the previous Debian-based image. Its [upstream digest](https://hub.docker.com/layers/library/postgres/16-alpine/) was observed on 2026-12-08. Fresh security and live compatibility acceptance are pending; previous R07 measurements describe the old image. The report includes the image digest and server version. Independent image vulnerability review and signature verification remain release gates. No Python packages, production connection strings, arbitrary user SQL or external accounts are required. Use a trusted local Docker daemon; Docker access itself is privileged. Containers have no external networking, published ports or host mounts. Abrupt termination or Docker failure may require manual cleanup.
+The prepared runtime is built from the digest-pinned Alpine base; execution uses its immutable local Docker image ID, not the base or a mutable tag. See [R15-CLOSURE-03](r15-closure-03.md). Full promoted runtime acceptance is pending; earlier R07 measurements refer to the old image. The report includes the image digest and server version. Independent image vulnerability review and signature verification remain release gates. No Python packages, production connection strings, arbitrary user SQL or external accounts are required. Use a trusted local Docker daemon; Docker access itself is privileged. Containers have no external networking, published ports or host mounts. Abrupt termination or Docker failure may require manual cleanup.
 
 | Scenario | Expected outcome |
 | --- | --- |
