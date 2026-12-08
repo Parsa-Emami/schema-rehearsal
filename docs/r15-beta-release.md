@@ -11,7 +11,7 @@ python3 scripts/release.py v0.1.0-beta.1 --output-dir beta-dist
 python3 scripts/verify_release.py beta-dist --tag v0.1.0-beta.1 --commit "$(git rev-parse HEAD)"
 ```
 
-The verifier checks SHA-256 records, project-specific CycloneDX 1.6 inventory, source-commit metadata, dependency reference, archive boundaries, exact pinned image in packaged code and black-box consumer behavior. It is not a general CycloneDX schema validator. Run an independently trusted CycloneDX CLI schema check against version 1.6 before publishing. Run with --live only after acquiring the pinned image on a trusted Linux host. Verification executes packaged code; do not run it on an unauthenticated third-party archive.
+The verifier checks SHA-256 records, project-specific CycloneDX 1.6 inventory, source-commit metadata, dependency reference, archive boundaries, exact pinned image in packaged code and black-box consumer behavior. It is not a general CycloneDX schema validator. R15-CLOSURE adds a separate pinned CycloneDX CLI schema check against version 1.6 in read-only CI and release preflight; acceptance is pending. Run with --live only after acquiring the pinned image on a trusted Linux host. Verification executes packaged code; do not run it on an unauthenticated third-party archive.
 
 ## External image review
 
@@ -25,4 +25,4 @@ Before public release, independently check the candidate commit, actual main CI,
 
 ## Current status
 
-Candidate packaging, verification and CI automation implemented. Final R15 CI, actual scan result, independent image provenance and full SBOM schema validation, main merge, signed draft, review and public publication remain pending. R09 pilot and R13 independent human acceptance remain open. No release tag created.
+Candidate packaging, verification and CI automation implemented. R15 packaging and product tests passed, but the previous image security gate failed. See [R15-CLOSURE](r15-closure.md). Replacement-image CI and scan, independent provenance, schema validation results, main merge, signed draft, review and public publication remain pending. R09 pilot and R13 independent human acceptance remain open. No release tag created.
