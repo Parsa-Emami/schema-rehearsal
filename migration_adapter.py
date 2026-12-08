@@ -1,7 +1,5 @@
 """Restricted Flyway-style SQL import and cumulative PostgreSQL rehearsal."""
-import argparse
 import hashlib
-import json
 import os
 import re
 import stat
