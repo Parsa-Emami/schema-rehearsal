@@ -1,0 +1,16 @@
+name: Community triage recommendations
+on:
+  issues:
+    types: [opened, reopened]
+permissions:
+  contents: read
+jobs:
+  recommend:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@93cb6efe18208431cddfb8368fd83d5badbf9bfd
+        with:
+          persist-credentials: false
+      - name: Recommend human review route
+        run: python3 community_triage.py "$GITHUB_EVENT_PATH" >> "$GITHUB_STEP_SUMMARY"
