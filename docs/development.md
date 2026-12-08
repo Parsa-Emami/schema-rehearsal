@@ -47,3 +47,5 @@ Use the [benchmark methodology](r12-benchmark.md) to measure changes rather than
 5. Update docs and changelog. Open a PR against main and wait for required checks.
 
 See [contribution policy](../CONTRIBUTING.md), [engineering rules](../RULES.md), [architecture](architecture.md) and [security review](r11-security-review.md).
+
+R16 adds [stable contract and reliability acceptance](r16-stable-readiness.md), same-runner benchmark regression checks and explicit stable evidence review. Use the [support policy](support-policy.md) when changing public behavior.
