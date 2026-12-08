@@ -96,8 +96,9 @@
   }
 
   function difference(before, after) {
-    return {added: after.filter(x => !before.includes(x)), removed: before.filter(x => !after.includes(x)),
-      retained: before.filter(x => after.includes(x))};
+    const old = new Set(before), next = new Set(after);
+    return {added: after.filter(x => !old.has(x)), removed: before.filter(x => !next.has(x)),
+      retained: before.filter(x => next.has(x))};
   }
 
   function request(input) {
