@@ -24,9 +24,19 @@ def main():
         "version": tag[1:],
         "licenses": [{"license": {"id": "Apache-2.0"}}],
     }
+    # Track the optional live runtime image; its internal packages need a separate image SBOM.
+    # Resolve the root module when invoked as scripts/release.py.
+    sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+    from rehearse import IMAGE
+    digest = IMAGE.split("sha256:", 1)[1]
+    image = {"type": "container", "bom-ref": IMAGE, "name": "postgres",
+             "version": "sha256:" + digest, "scope": "optional",
+             "hashes": [{"alg": "SHA-256", "content": digest}]}
     bom = {"bomFormat": "CycloneDX", "specVersion": "1.6", "version": 1,
-           "metadata": {"component": component}, "components": [],
-           "dependencies": [{"ref": name, "dependsOn": []}]}
+           "metadata": {"component": component}, "components": [image],
+           "dependencies": [{"ref": name, "dependsOn": [IMAGE]}]}
+    # The external image is not a bundled dependency and its inventory is incomplete.
+    bom["compositions"] = [{"aggregate": "incomplete", "assemblies": [IMAGE]}]
     sbom = target / "sbom.cdx.json"
     sbom.write_text(json.dumps(bom, indent=2) + "\n", encoding="utf-8")
     with (target / "SHA256SUMS").open("w", encoding="ascii") as checksums:
