@@ -16,6 +16,15 @@ jobs:
         with:
           persist-credentials: false
       - run: python3 -m unittest discover -s tests -v
+      - name: R15 reproducible beta package and consumer verification
+        run: |
+          one=$(mktemp -d)
+          two=$(mktemp -d)
+          trap 'rm -rf "$one" "$two"' EXIT
+          python3 scripts/release.py v0.1.0-beta.1 --output-dir "$one"
+          python3 scripts/release.py v0.1.0-beta.1 --output-dir "$two"
+          diff -r "$one" "$two"
+          python3 scripts/verify_release.py "$one" --tag v0.1.0-beta.1 --commit "$(git rev-parse HEAD)"
       - name: R14 documentation links and executable quickstart
         run: python3 scripts/check_docs.py
       - name: Pull PostgreSQL 16 image for synthetic acceptance
@@ -56,6 +65,47 @@ jobs:
         with:
           persist-credentials: false
       - run: python scripts/acceptance.py
+  image-security:
+    name: PostgreSQL image security
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@93cb6efe18208431cddfb8368fd83d5badbf9bfd
+        with:
+          persist-credentials: false
+      - name: Scan pinned PostgreSQL image
+        uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25
+        with:
+          image-ref: postgres@sha256:ce81150802644ddfac1db4da9e63be6f2a3818aa6ee98a7a28838aeea65dc37a
+          scan-type: image
+          scanners: vuln
+          format: json
+          output: image-scan.json
+          severity: UNKNOWN,LOW,MEDIUM,HIGH,CRITICAL
+          ignore-unfixed: 'false'
+          exit-code: '0'
+          cache: 'false'
+          version: v0.70.0
+      - name: Generate package-level image SBOM
+        uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25
+        with:
+          image-ref: postgres@sha256:ce81150802644ddfac1db4da9e63be6f2a3818aa6ee98a7a28838aeea65dc37a
+          scan-type: image
+          format: cyclonedx
+          output: image-sbom.cdx.json
+          exit-code: '0'
+          cache: 'false'
+          skip-setup-trivy: 'true'
+          version: v0.70.0
+      - name: Record scan and SBOM fingerprints
+        run: |
+          trivy --version
+          test -s image-sbom.cdx.json
+          sha256sum image-scan.json image-sbom.cdx.json
+      - name: Reject high or critical image findings
+        run: python3 scripts/check_image_scan.py image-scan.json
   supply-chain:
     name: Dependency and secret checks
     runs-on: ubuntu-24.04
