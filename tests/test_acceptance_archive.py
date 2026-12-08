@@ -44,5 +44,6 @@ class ArchiveBoundaryTests(unittest.TestCase):
         registry = json.loads((ROOT / "docs/evidence/r13-registry.json").read_text())
         self.assertEqual([p["phase"] for p in registry["phases"]],
                          [f"R{i:02d}" for i in range(1, 14)])
-        self.assertEqual(registry["phases"][-1]["status"], "pending")
+        self.assertEqual(registry["phases"][-1]["status"], "hosted_checks_passed")
+        self.assertIn("independent human acceptance", registry["phases"][-1]["remaining"])
         self.assertTrue(all(g["status"] == "open" for g in registry["gates"]))
