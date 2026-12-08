@@ -12,7 +12,9 @@ import uuid
 
 from contracts import read_document
 
-IMAGE = "postgres@sha256:5f667e716d3899b935aa34bea216fafc64aab6aa26636dae2db76881b526e614"
+from runtime_image import BASE_IMAGE, RUNTIME_OPTIONS, resolve_runtime
+
+IMAGE = BASE_IMAGE  # Backward-compatible name for the build base, not the executable runtime.
 SCENARIOS = {
     "additive": ("ALTER TABLE items ADD COLUMN note text;", "SELECT note FROM items LIMIT 1;", True),
     "destructive": ("ALTER TABLE items DROP COLUMN payload;", "SELECT id FROM items LIMIT 1;", True),
@@ -95,8 +97,8 @@ def run(args, sql=None, timeout=20):
 
 
 class Sandbox:
-    image = IMAGE
-    runtime_options = ()
+    image = None
+    runtime_options = RUNTIME_OPTIONS
 
     def __init__(self):
         self.name = "schema-rehearsal-" + uuid.uuid4().hex
@@ -104,16 +106,17 @@ class Sandbox:
 
     def __enter__(self):
         # No published ports, host mounts, host database URL or credentials.
+        self.image = resolve_runtime()
         self.created = True
         try:
             result = run(["docker", "run", "--pull=never", "--detach", "--rm",
                           "--name", self.name, "--network", "none",
                           "--memory", "512m", "--memory-swap", "512m", "--cpus", "1",
                           "--pids-limit", "128", "--security-opt", "no-new-privileges",
-                          "--cap-drop", "NET_RAW", "--log-driver", "none",
+                          "--log-driver", "none",
                           "--env", "POSTGRES_HOST_AUTH_METHOD=trust", *self.runtime_options, self.image], timeout=30)
             if result.returncode:
-                raise RuntimeError("sandbox startup failed; pull the documented image first")
+                raise RuntimeError("sandbox startup failed; prepare the documented local runtime first")
             deadline = time.monotonic() + 30
             while time.monotonic() < deadline:
                 # TCP readiness inside the container excludes the entrypoint's temporary server.
