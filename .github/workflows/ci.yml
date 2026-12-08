@@ -10,7 +10,7 @@ jobs:
   tests:
     name: Local tests
     runs-on: ubuntu-24.04
-    timeout-minutes: 20
+    timeout-minutes: 30
     steps:
       - uses: actions/checkout@93cb6efe18208431cddfb8368fd83d5badbf9bfd
         with:
@@ -28,8 +28,68 @@ jobs:
           docker run --rm --network none --cap-drop ALL --security-opt no-new-privileges --mount "type=bind,src=$one/sbom.cdx.json,dst=/bom.json,readonly" cyclonedx/cyclonedx-cli@sha256:c9a9886988553e376c8d94e1db337e700c80e297b79fd4d21b915f693a8c8e9d validate --input-file /bom.json --input-format json --input-version v1_6 --fail-on-errors
       - name: R14 documentation links and executable quickstart
         run: python3 scripts/check_docs.py
-      - name: Pull PostgreSQL 16 image for synthetic acceptance
-        run: docker pull postgres@sha256:5f667e716d3899b935aa34bea216fafc64aab6aa26636dae2db76881b526e614
+      - name: Prepare reviewed non-root PostgreSQL runtime
+        shell: bash
+        run: |
+          python3 scripts/prepare_runtime.py | tee runtime-build.txt
+          tail -n 1 runtime-build.txt > runtime-build.json
+          id=$(jq -er '.image_id' runtime-build.json)
+          [[ "$id" =~ ^sha256:[0-9a-f]{64}$ ]]
+          echo "SR_RUNTIME_IMAGE_ID=$id" >> "$GITHUB_ENV"
+      - name: Scan exact prepared runtime
+        env:
+          TRIVY_LIST_ALL_PKGS: 'true'
+          TRIVY_IMAGE_SRC: docker
+        uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25
+        with:
+          image-ref: schema-rehearsal-postgres:local
+          scan-type: image
+          scanners: vuln
+          format: json
+          output: runtime-scan.json
+          severity: UNKNOWN,LOW,MEDIUM,HIGH,CRITICAL
+          ignore-unfixed: 'false'
+          exit-code: '0'
+          cache: 'false'
+          version: v0.70.0
+      - name: Generate runtime package SBOM
+        env:
+          TRIVY_IMAGE_SRC: docker
+        uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25
+        with:
+          image-ref: schema-rehearsal-postgres:local
+          scan-type: image
+          format: cyclonedx
+          output: runtime-sbom.cdx.json
+          exit-code: '0'
+          cache: 'false'
+          skip-setup-trivy: 'true'
+          version: v0.70.0
+      - name: Reject high or critical findings in executable runtime
+        shell: bash
+        run: |
+          test -n "$SR_RUNTIME_IMAGE_ID"
+          trivy --version | tee runtime-scanner.txt
+          sha256sum runtime-scan.json runtime-sbom.cdx.json | tee runtime-checksums.txt
+          python3 scripts/check_image_scan.py runtime-scan.json --runtime-image-id "$SR_RUNTIME_IMAGE_ID" | tee runtime-summary.json
+      - name: Probe all seven scenarios with scanned image ID
+        shell: bash
+        run: python3 scripts/probe_postgres_candidate.py "$SR_RUNTIME_IMAGE_ID" | tee runtime-probe.json
+      - name: Preserve exact runtime evidence
+        if: always() && hashFiles('runtime-build.json') != ''
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: postgres-runtime-acceptance
+          path: |
+            runtime-build.json
+            runtime-scan.json
+            runtime-sbom.cdx.json
+            runtime-scanner.txt
+            runtime-checksums.txt
+            runtime-summary.json
+            runtime-probe.json
+          if-no-files-found: error
+          retention-days: 7
       - name: Run live PostgreSQL acceptance
         env:
           SR_RUN_POSTGRES: '1'
@@ -66,131 +126,6 @@ jobs:
         with:
           persist-credentials: false
       - run: python scripts/acceptance.py
-  image-security:
-    name: PostgreSQL image security
-    runs-on: ubuntu-24.04
-    timeout-minutes: 15
-    permissions:
-      contents: read
-    steps:
-      - uses: actions/checkout@93cb6efe18208431cddfb8368fd83d5badbf9bfd
-        with:
-          persist-credentials: false
-      - name: Scan pinned PostgreSQL image
-        env:
-          TRIVY_LIST_ALL_PKGS: 'true'
-        uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25
-        with:
-          image-ref: postgres@sha256:5f667e716d3899b935aa34bea216fafc64aab6aa26636dae2db76881b526e614
-          scan-type: image
-          scanners: vuln
-          format: json
-          output: image-scan.json
-          severity: UNKNOWN,LOW,MEDIUM,HIGH,CRITICAL
-          ignore-unfixed: 'false'
-          exit-code: '0'
-          cache: 'false'
-          version: v0.70.0
-      - name: Generate package-level image SBOM
-        uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25
-        with:
-          image-ref: postgres@sha256:5f667e716d3899b935aa34bea216fafc64aab6aa26636dae2db76881b526e614
-          scan-type: image
-          format: cyclonedx
-          output: image-sbom.cdx.json
-          exit-code: '0'
-          cache: 'false'
-          skip-setup-trivy: 'true'
-          version: v0.70.0
-      - name: Record scan and SBOM fingerprints
-        run: |
-          trivy --version | tee scanner-version.txt
-          test -s image-sbom.cdx.json
-          sha256sum image-scan.json image-sbom.cdx.json | tee image-checksums.txt
-      - name: Reject high or critical image findings
-        shell: bash
-        run: python3 scripts/check_image_scan.py image-scan.json | tee image-scan-summary.json
-      - name: Preserve scanner evidence
-        if: always()
-        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
-        with:
-          name: pinned-postgres-image-security
-          path: |
-            image-scan.json
-            image-sbom.cdx.json
-            scanner-version.txt
-            image-checksums.txt
-            image-scan-summary.json
-          if-no-files-found: error
-          retention-days: 7
-  candidate-security:
-    name: Experimental non-root PostgreSQL candidate
-    runs-on: ubuntu-24.04
-    timeout-minutes: 15
-    permissions:
-      contents: read
-    steps:
-      - uses: actions/checkout@93cb6efe18208431cddfb8368fd83d5badbf9bfd
-        with:
-          persist-credentials: false
-      - name: Build reviewed derivative without network in build steps
-        run: |
-          docker pull "$(python3 -c 'from rehearse import IMAGE; print(IMAGE)')"
-          docker build --network none --pull=false --tag schema-rehearsal-postgres-candidate:ci containers/postgres-candidate
-          docker image inspect --format '{{.Id}}' schema-rehearsal-postgres-candidate:ci > candidate-id.txt
-          docker run --rm --network none --cap-drop ALL --security-opt no-new-privileges --entrypoint sh "$(cat candidate-id.txt)" -ec 'test "$(id -u)" = 70; test ! -e /usr/local/bin/gosu; test ! -L /usr/local/bin/su-exec'
-      - name: Scan exact local derivative
-        env:
-          TRIVY_LIST_ALL_PKGS: 'true'
-          TRIVY_IMAGE_SRC: docker
-        uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25
-        with:
-          image-ref: schema-rehearsal-postgres-candidate:ci
-          scan-type: image
-          scanners: vuln
-          format: json
-          output: candidate-scan.json
-          severity: UNKNOWN,LOW,MEDIUM,HIGH,CRITICAL
-          ignore-unfixed: 'false'
-          exit-code: '0'
-          cache: 'false'
-          version: v0.70.0
-      - name: Generate derivative SBOM
-        env:
-          TRIVY_IMAGE_SRC: docker
-        uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25
-        with:
-          image-ref: schema-rehearsal-postgres-candidate:ci
-          scan-type: image
-          format: cyclonedx
-          output: candidate-sbom.cdx.json
-          exit-code: '0'
-          cache: 'false'
-          skip-setup-trivy: 'true'
-          version: v0.70.0
-      - name: Check derivative scan
-        shell: bash
-        run: |
-          trivy --version > candidate-scanner.txt
-          python3 scripts/check_image_scan.py candidate-scan.json --candidate-image-id "$(cat candidate-id.txt)" | tee candidate-summary.json
-      - name: Exercise all seven synthetic scenarios on derivative
-        if: always() && hashFiles('candidate-id.txt') != ''
-        shell: bash
-        run: python3 scripts/probe_postgres_candidate.py "$(cat candidate-id.txt)" | tee candidate-probe.json
-      - name: Retain candidate evidence
-        if: always()
-        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
-        with:
-          name: postgres-candidate-experiment
-          path: |
-            candidate-id.txt
-            candidate-scan.json
-            candidate-sbom.cdx.json
-            candidate-scanner.txt
-            candidate-summary.json
-            candidate-probe.json
-          if-no-files-found: error
-          retention-days: 7
   supply-chain:
     name: Dependency and secret checks
     runs-on: ubuntu-24.04
