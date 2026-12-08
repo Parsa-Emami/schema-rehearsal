@@ -95,7 +95,33 @@ jobs:
           SR_RUN_POSTGRES: '1'
         run: python3 -m unittest discover -s tests -v
       - name: R12 measured synthetic benchmark corpus
-        run: python3 benchmark_suite.py run --mode all --iterations 20 --repetitions 3
+        run: python3 benchmark_suite.py run --mode all --iterations 20 --repetitions 3 --output "$RUNNER_TEMP/sr-benchmark.json"
+      - name: R16 performance safety ceilings
+        shell: bash
+        run: python3 scripts/check_performance.py "$RUNNER_TEMP/sr-benchmark.json" --commit "$(git rev-parse HEAD)" --image "$SR_RUNTIME_IMAGE_ID" | tee "$RUNNER_TEMP/sr-performance.json"
+      - name: R16 repeated live reliability acceptance
+        run: python3 scripts/reliability_suite.py --cycles 14 --output "$RUNNER_TEMP/sr-reliability.json"
+      - name: R16 stable-shaped archive acceptance (no publication)
+        shell: bash
+        run: |
+          out=$(mktemp -d)
+          trap 'rm -rf "$out"' EXIT
+          python3 scripts/release.py v1.0.0 --output-dir "$out"
+          python3 scripts/verify_release.py "$out" --tag v1.0.0 --commit "$(git rev-parse HEAD)" --live | tee "$RUNNER_TEMP/sr-stable-archive.json"
+      - name: R16 validate readiness ledger without authorizing publication
+        run: python3 scripts/check_stable_readiness.py --commit "$(git rev-parse HEAD)" --validate-only
+      - name: Retain stable engineering evidence
+        if: always() && hashFiles('runtime-build.json') != ''
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: r16-stable-engineering
+          path: |
+            ${{ runner.temp }}/sr-benchmark.json
+            ${{ runner.temp }}/sr-performance.json
+            ${{ runner.temp }}/sr-reliability.json
+            ${{ runner.temp }}/sr-stable-archive.json
+          if-no-files-found: warn
+          retention-days: 7
       - name: R13 clean archive live acceptance
         run: python3 scripts/acceptance.py --live
       - name: Workspace contract and parser tests
