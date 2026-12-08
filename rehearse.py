@@ -76,7 +76,7 @@ class Sandbox:
         return run(["docker", "exec", "-i", "-e", "PGAPPNAME=" + application,
                     "-e", "PGOPTIONS=-c statement_timeout=10000 -c lock_timeout=5000",
                     self.name, "psql", "-X", "-qAt", "-v", "ON_ERROR_STOP=1",
-                    "-U", "postgres", "-d", "postgres"], sql)
+                    "-v", "VERBOSITY=verbose", "-U", "postgres", "-d", "postgres"], sql)
 
     def value(self, sql):
         result = self.query(sql)
@@ -163,13 +163,16 @@ def rehearse(scenario, budget):
         committed = result.returncode == 0
         if committed != expected_commit:
             raise RuntimeError("unexpected migration outcome")
+        if not committed and "22012:" not in result.stderr:
+            raise RuntimeError("unexpected rollback error; expected division by zero")
         if not committed and before != after:
             raise RuntimeError("failed migration did not preserve the baseline snapshot")
         report = {
             "scenario": scenario, "postgres_version": version,
             "before": before, "after": after,
             "migration": {"outcome": "committed" if committed else "rolled_back",
-                          "elapsed_ms": elapsed, "exit_code": result.returncode},
+                          "elapsed_ms": elapsed, "exit_code": result.returncode,
+                          "expected_error_sqlstate": None if committed else "22012"},
             "clients": {"old": db.query(OLD_CLIENT).returncode == 0,
                         "new": db.query(new_query).returncode == 0},
             "workload": {"queries": len(latencies), "errors": len(errors),
