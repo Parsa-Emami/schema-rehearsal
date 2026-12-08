@@ -1,11 +1,17 @@
 import argparse
+import gzip
 import hashlib
 import json
 import os
 import re
+import shutil
 import subprocess
 import sys
 from pathlib import Path
+
+
+def valid_tag(tag):
+    return bool(re.fullmatch(r"v(?:0|[1-9][0-9]*)\.(?:0|[1-9][0-9]*)\.(?:0|[1-9][0-9]*)(?:-(?:beta|rc)\.[1-9][0-9]*)?", tag))
 
 
 def main():
@@ -14,14 +20,22 @@ def main():
     parser.add_argument("--output-dir", type=Path, default=Path("dist"))
     args = parser.parse_args()
     tag = args.tag
-    if not re.fullmatch(r"v(?:0|[1-9][0-9]*)\.(?:0|[1-9][0-9]*)\.(?:0|[1-9][0-9]*)", tag):
-        raise SystemExit("expected a vMAJOR.MINOR.PATCH tag")
+    if not valid_tag(tag):
+        raise SystemExit("expected vMAJOR.MINOR.PATCH or vMAJOR.MINOR.PATCH-beta.N / -rc.N")
     name = "schema-rehearsal"
     target = args.output_dir
     target.mkdir(exist_ok=True)
     archive = target / f"{name}-{tag}.tar.gz"
-    subprocess.run(["git", "archive", "--format=tar.gz", f"--prefix={name}-{tag}/",
-                    f"--output={archive}", "HEAD"], check=True)
+    if any((target / filename).exists() for filename in (archive.name, "sbom.cdx.json", "SHA256SUMS")):
+        raise SystemExit("release destination already contains artifacts")
+    # Git fixes tar metadata to the commit; gzip omits wall-clock time and filename.
+    with archive.open("xb") as output:
+        with gzip.GzipFile(filename="", fileobj=output, mode="wb", mtime=0, compresslevel=9) as compressed:
+            with subprocess.Popen(["git", "archive", "--format=tar", f"--prefix={name}-{tag}/", "HEAD"],
+                                  stdout=subprocess.PIPE) as process:
+                shutil.copyfileobj(process.stdout, compressed)
+                if process.wait():
+                    raise RuntimeError("git archive failed")
     component = {
         "type": "application",
         "bom-ref": name,
@@ -37,6 +51,8 @@ def main():
     image = {"type": "container", "bom-ref": IMAGE, "name": "postgres",
              "version": "sha256:" + digest, "scope": "optional",
              "hashes": [{"alg": "SHA-256", "content": digest}]}
+    commit = subprocess.check_output(["git", "rev-parse", "HEAD"], text=True).strip()
+    component["properties"] = [{"name": "schema-rehearsal:source-commit", "value": commit}]
     bom = {"bomFormat": "CycloneDX", "specVersion": "1.6", "version": 1,
            "metadata": {"component": component}, "components": [image],
            "dependencies": [{"ref": name, "dependsOn": [IMAGE]}]}
