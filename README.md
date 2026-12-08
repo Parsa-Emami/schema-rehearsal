@@ -2,7 +2,7 @@
 
 Assess schema change evidence from isolated PostgreSQL rehearsals.
 
-**Status** Offline proof of concept plus experimental synthetic PostgreSQL rehearsal (R07 hosted acceptance passed; R08 hosted tests passed; R09 hosted tests passed; R10 restricted migration adapter hosted tests passed; R11 hardening pending acceptance). See the [roadmap](ROADMAP.md) for product acceptance criteria and release status.
+**Status** Offline proof of concept plus experimental synthetic PostgreSQL rehearsal (R07 hosted acceptance passed; R08 hosted tests passed; R09 hosted tests passed; R10 restricted migration adapter hosted tests passed; R11 hosted tests passed; R12 benchmark verification pending). See the [roadmap](ROADMAP.md) for product acceptance criteria and release status.
 
 ## Overview
 
@@ -24,6 +24,7 @@ python3 -m unittest discover -s tests -v
 
 The legacy finding command deliberately exits with status 1 and reports `lock_budget_exceeded`.
 
+- [Benchmark and performance methodology](docs/r12-benchmark.md)
 - [Security hardening review](docs/r11-security-review.md)
 - [Migration integration](docs/r10-integrations.md)
 - [Experimental workspace](docs/r09-workspace.md)
