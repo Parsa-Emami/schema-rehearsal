@@ -24,6 +24,8 @@ jobs:
         run: python3 -m unittest discover -s tests -v
       - name: R12 measured synthetic benchmark corpus
         run: python3 benchmark_suite.py run --mode all --iterations 20 --repetitions 3
+      - name: R13 clean archive live acceptance
+        run: python3 scripts/acceptance.py --live
       - name: Workspace contract and parser tests
         run: node --test tests/workspace.test.cjs
       - name: Workspace browser acceptance
@@ -39,6 +41,19 @@ jobs:
           cat /tmp/sr-browser.html
           grep -F '<p id="result">PASS_WORKSPACE_BROWSER</p>' /tmp/sr-browser.html
       - run: git show --format= --check HEAD
+  archive-platforms:
+    name: Archive acceptance (${{ matrix.os }})
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-24.04, windows-2025, macos-15]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@93cb6efe18208431cddfb8368fd83d5badbf9bfd
+        with:
+          persist-credentials: false
+      - run: python scripts/acceptance.py
   supply-chain:
     name: Dependency and secret checks
     runs-on: ubuntu-24.04
