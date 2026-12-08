@@ -1,3 +1,4 @@
+import argparse
 import hashlib
 import json
 import os
@@ -8,11 +9,15 @@ from pathlib import Path
 
 
 def main():
-    tag = sys.argv[1]
+    parser = argparse.ArgumentParser(description="Build a source archive and SBOM without publishing")
+    parser.add_argument("tag")
+    parser.add_argument("--output-dir", type=Path, default=Path("dist"))
+    args = parser.parse_args()
+    tag = args.tag
     if not re.fullmatch(r"v(?:0|[1-9][0-9]*)\.(?:0|[1-9][0-9]*)\.(?:0|[1-9][0-9]*)", tag):
         raise SystemExit("expected a vMAJOR.MINOR.PATCH tag")
     name = "schema-rehearsal"
-    target = Path("dist")
+    target = args.output_dir
     target.mkdir(exist_ok=True)
     archive = target / f"{name}-{tag}.tar.gz"
     subprocess.run(["git", "archive", "--format=tar.gz", f"--prefix={name}-{tag}/",
