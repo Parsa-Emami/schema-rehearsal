@@ -1,0 +1,43 @@
+{
+  "evidence_version": 1,
+  "scope": "Observed failed R16 PR run; not approval of corrected revision.",
+  "pr_head": "f8baf20c1066f0dbc0bb32ff247117a6de24769f",
+  "checkout_commit": "e4da68af73a056c11e339b833721c1c2370af2bd",
+  "ci": "https://github.com/Parsa-Emami/schema-rehearsal/actions/runs/48021953954",
+  "local_job": "https://github.com/Parsa-Emami/schema-rehearsal/actions/runs/48021953954/job/147324964623",
+  "offline_regression": {
+    "status": "ok",
+    "findings": [],
+    "iterations": 50,
+    "baseline": "efa7287a118358fc3ee9199c56bf5e5dd6cbcece"
+  },
+  "live_unit_tests": {
+    "count": 85,
+    "status": "passed"
+  },
+  "benchmark": {
+    "source_dirty": true,
+    "mode": "all",
+    "runtime_image": "sha256:7439f2013d06ef8deec4e90950b3ed612f588c5702aa145188c689aebfa1d395",
+    "postgres_version": "16.16",
+    "max_observed_offline_core_p95_ms": 0.542047,
+    "max_observed_offline_api_p95_ms": 31.881261,
+    "max_observed_live_total_p95_ms": 3506.250533,
+    "max_observed_live_query_p95_ms": 2020.517,
+    "thresholds": {
+      "offline_p95_ms": 500,
+      "live_total_p95_ms": 20000,
+      "live_query_p95_ms": 8000
+    },
+    "gate": "invalid_benchmark_evidence",
+    "reason": "Dirty source flag violates exact clean-source gate. The eight measured cases completed, but the gate correctly rejected provenance."
+  },
+  "remaining": [
+    "Corrected clean-worktree benchmark and full CI",
+    "14-cycle reliability acceptance",
+    "Stable-shaped live archive acceptance",
+    "Independent review",
+    "Published and verified beta",
+    "Stable signed artifacts and publication"
+  ]
+}
