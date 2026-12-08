@@ -2,7 +2,7 @@
 
 Assess schema change evidence from isolated PostgreSQL rehearsals.
 
-**Status** Offline proof of concept plus experimental synthetic PostgreSQL rehearsal (R07 acceptance pending). See the [roadmap](ROADMAP.md) for product acceptance criteria and release status.
+**Status** Offline proof of concept plus experimental synthetic PostgreSQL rehearsal (R07 hosted acceptance passed; R08 contract verification pending). See the [roadmap](ROADMAP.md) for product acceptance criteria and release status.
 
 ## Overview
 
@@ -16,12 +16,13 @@ Requires Python 3.11 or later. Use a system Python installation. The core uses o
 ```sh
 git clone https://github.com/Parsa-Emami/schema-rehearsal.git
 cd schema-rehearsal
+python3 schema_rehearsal.py run examples/request-v1.json
 python3 check.py examples/pass.json
 python3 check.py examples/finding.json
 python3 -m unittest discover -s tests -v
 ```
 
-The second command deliberately exits with status 1 and reports `lock_budget_exceeded`.
+The legacy finding command deliberately exits with status 1 and reports `lock_budget_exceeded`.
 
 - [Live PostgreSQL rehearsal](docs/r07-rehearsal.md)
 - [CLI contract and examples](docs/cli.md)
