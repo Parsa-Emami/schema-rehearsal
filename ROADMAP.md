@@ -20,8 +20,8 @@ The proof of concept uses Python's standard library and runs locally on syntheti
 | R08 | CLI / API | Hosted tests passed; merge pending | Version the fixture and output contracts. Add upgrade and invalid-input coverage. |
 | R09 | Web workspace | Experimental prototype; hosted tests passed; pilot pending | Ship a local UI only if pilot feedback shows that it improves the evidence triage workflow. |
 | R10 | Integrations | Restricted adapter hosted tests passed; native-tool acceptance pending | Add a local adapter around one reference tool with reproducible fixtures and no mandatory paid credentials. |
-| R11 | Security hardening | Hardening implemented; CI and external assurance pending | Run input-boundary tests and security checks. Exercise pull-request protection and extend the model for live integrations. |
-| R12 | Benchmark | Partial | Run the included microbenchmark as a baseline. Add a representative corpus and report median, p95 and machine configuration. |
+| R11 | Security hardening | Hosted tests passed; external assurance pending | Run input-boundary tests and security checks. Exercise pull-request protection and extend the model for live integrations. |
+| R12 | Benchmark | Corpus and measurement suite implemented; final CI pending | Run the included microbenchmark as a baseline. Add a representative corpus and report median, p95 and machine configuration. |
 | R13 | Independent testing | Planned | Have external users repeat the demo and confirm failure evidence from a clean checkout. |
 | R14 | Documentation | Partial | Publish setup, architecture, troubleshooting and versioned CLI documentation. Extend product documentation as R07 integrations land. |
 | R15 | Public beta | Planned | Publish an explicitly marked pre-stable release after reviewing CI, SBOM, signing verification and known limitations. |
@@ -47,7 +47,7 @@ The proof of concept uses Python's standard library and runs locally on syntheti
 | P0 | Dependency scanning | Stdlib inventory and manifest/action pin guard; lockfile advisory scan required when dependencies land |
 | P0 | Secret scanning | Pinned Gitleaks ran successfully in hosted CI; local command in RULES.md |
 | P1 | Signed artifacts, SBOM and provenance | Draft release workflow and local artifacts; signing and delivery unverified |
-| P1 | Reproducible benchmark | Local microbenchmark; representative validation planned |
+| P1 | Reproducible benchmark | R12 synthetic corpus, regression comparator and hosted measurement job; controlled-host baseline pending |
 | P1 | Architecture and ADRs | docs/architecture.md and docs/adr/ |
 | P1 | Contribution, conduct and issue/PR templates | Repository templates committed |
 | P1 | Documentation site | [Published documentation](https://parsa-emami.github.io/schema-rehearsal/) from main:/docs |
