@@ -161,7 +161,7 @@ def findings_for(report, budget):
         findings.append({"code": "lock_contention_not_observed"})
     lock = report.get("lock")
     if lock is not None:
-        if lock["hold_lower_ms"] is None or lock["wait_lower_ms"] is None:
+        if any(lock[key] is None for key in ("hold_lower_ms", "wait_lower_ms", "wait_upper_ms")):
             findings.append({"code": "lock_measurement_incomplete"})
         elif lock["hold_lower_ms"] > lock["budget_ms"]:
             findings.append({"code": "lock_hold_budget_exceeded"})
@@ -176,11 +176,12 @@ def rehearse(scenario, budget, rows=100, worker_count=1, hold_ms=2000, lock_budg
         db.value(seed_sql(rows))
         before = json.loads(db.value(SNAPSHOT))
         version = db.value("SHOW server_version;")
-        stop, started = threading.Event(), threading.Event()
+        stop = threading.Event()
+        baseline = [threading.Event() for _ in range(worker_count)]
         latencies, errors, waits, observer_errors = [], [], [], []
         wait_ages, held_samples = [], []
 
-        def workload():
+        def workload(started):
             while not stop.is_set():
                 start = time.monotonic()
                 try:
@@ -211,13 +212,15 @@ def rehearse(scenario, budget, rows=100, worker_count=1, hold_ms=2000, lock_budg
                     return
                 stop.wait(0.04)
 
-        workers = [threading.Thread(target=workload) for _ in range(worker_count)]
+        workers = [threading.Thread(target=workload, args=(event,)) for event in baseline]
         workers.append(threading.Thread(target=observe))
         for worker in workers:
             worker.start()
         try:
-            if not started.wait(8):
-                raise RuntimeError("workload did not establish a successful baseline")
+            deadline = time.monotonic() + 8
+            for event in baseline:
+                if not event.wait(max(0, deadline - time.monotonic())):
+                    raise RuntimeError("workload did not establish a successful baseline")
             # Deliberately hold a table lock in the synthetic experiment.
             # A failing SQL statement disconnects psql and PostgreSQL rolls back.
             start = time.monotonic()
@@ -253,9 +256,11 @@ def rehearse(scenario, budget, rows=100, worker_count=1, hold_ms=2000, lock_budg
                      if held_samples else None,
                      "hold_upper_ms": math.ceil(elapsed + 1),
                      "wait_lower_ms": math.floor(max(wait_ages)) if wait_ages else None,
-                     "wait_upper_ms": math.ceil(max(latencies, default=0) + 1) if wait_ages else None,
+                     "wait_upper_ms": math.ceil(max(latencies, default=0) + 1)
+                     if wait_ages and "execution_failed" not in errors else None,
                      "held_samples": len(held_samples)},
             "workload": {"queries": len(latencies), "errors": len(errors),
+                         "baseline_workers": sum(event.is_set() for event in baseline),
                          "max_query_ms": max(latencies, default=0),
                          "lock_wait_samples": len(waits),
                          "observed_wait_span_ms": round((waits[-1] - waits[0]) * 1000, 3)
