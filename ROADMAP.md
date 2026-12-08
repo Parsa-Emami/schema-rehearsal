@@ -25,8 +25,8 @@ The proof of concept uses Python's standard library and runs locally on syntheti
 | R13 | Independent testing | Hosted archive checks passed on Linux, Windows and macOS; independent human review pending | Have external users repeat the demo and confirm failure evidence from a clean checkout. |
 | R14 | Documentation | Hosted checks passed; Pages deployed and reachable | Publish setup, architecture, troubleshooting and versioned CLI documentation. Extend product documentation as R07 integrations land. |
 | R15 | Public beta | Merged main hosted acceptance and runtime scan passed; signed beta publication and independent acceptance pending | Publish an explicitly marked pre-stable release after reviewing CI, SBOM, signing verification and known limitations. |
-| R16 | Stable release | Engineering candidate committed; initial CI rejected dirty benchmark evidence; corrected CI, independent gates and publication pending | Close acceptance gaps, verify reproducible release artifacts and publish compatibility and maintenance policies. |
-| R17 | Community development | Planned | Triage public feedback and publish independently reproducible contribution tasks. |
+| R16 | Stable release | Corrected PR CI passed; engineering merged; independent gates and publication pending | Close acceptance gaps, verify reproducible release artifacts and publish compatibility and maintenance policies. |
+| R17 | Community development | Starter issues and community infrastructure committed; CI and independent participation pending | Triage public feedback and publish independently reproducible contribution tasks. |
 | R18 | Continuous maintenance | Planned | Review dependencies and CI on a recurring basis. Publish changelogs and document supported versions. |
 
 ## Open-source release checklist
