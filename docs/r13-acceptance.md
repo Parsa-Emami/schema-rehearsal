@@ -2,7 +2,7 @@
 
 ## Scope and evidence
 
-The [registry](evidence/r13-registry.json) separates hosted test evidence from independent human acceptance. R01–R05 are not formally accepted, R06–R12 have hosted checks, and R13 remains open. The [R12 measured summary](evidence/r12-hosted-summary.json) records actual values extracted from its hosted job, not invented or production measurements.
+The [registry](evidence/r13-registry.json) separates hosted test evidence from independent human acceptance. R01–R05 are not formally accepted, R06–R12 have hosted checks, and R13 hosted archive checks passed; independent acceptance remains open. The [R12 measured summary](evidence/r12-hosted-summary.json) records actual values extracted from its hosted job, not invented or production measurements.
 
 ## Automated clean-consumer acceptance
 
@@ -15,7 +15,7 @@ python scripts/acceptance.py --live
 
 The harness calls the real release builder with an isolated temporary output directory and a test-only version v0.0.0. It never creates a tag or publishes a release. It validates the raw archive and SBOM digests, checks essential SBOM fields, rejects archive links/path traversal/duplicate entries and extracts into a fresh directory. It invokes the packaged scripts from a separate consumer working directory with Python environment overrides removed. No third-party packages are required. The offline path verifies legacy pass/finding, upgrade, v1 validation, output parity, no-overwrite protection, tamper detection, invalid input, recovery and benchmark smoke. The live path additionally runs additive, destructive and rollback cases, then a cumulative restricted adapter sequence. The live path requires the pinned image and trusted Linux Docker host.
 
-CI runs the live archive path in Local tests and the offline archive path on Linux, Windows and macOS in separate jobs. Cross-platform results remain pending until those jobs complete. Browser acceptance remains headless Chrome only; no full accessibility or cross-browser certification is claimed. The harness emits a commit-bound JSON record, archive hashes, environment and individual elapsed checks. It explicitly records independent_human_review=false. Archive and SBOM hash checks do not verify signed provenance or package-level SBOM completeness.
+CI runs the live archive path in Local tests and the offline archive path on Linux, Windows and macOS in separate jobs. [R13 hosted CI](https://github.com/Parsa-Emami/schema-rehearsal/actions/runs/47999696910) passed Linux, Windows and macOS offline archive checks and Linux live archive acceptance. Browser acceptance remains headless Chrome only; no full accessibility or cross-browser certification is claimed. The harness emits a commit-bound JSON record, archive hashes, environment and individual elapsed checks. It explicitly records independent_human_review=false. Archive and SBOM hash checks do not verify signed provenance or package-level SBOM completeness.
 
 ## Independent external acceptance protocol
 
