@@ -7,13 +7,13 @@ Experimental live engine for disposable synthetic data, not a production migrati
 On a trusted local Docker host, acquire the official PostgreSQL 16 image by its pinned digest:
 
 ```sh
-docker pull postgres@sha256:ce81150802644ddfac1db4da9e63be6f2a3818aa6ee98a7a28838aeea65dc37a
+docker pull postgres@sha256:5f667e716d3899b935aa34bea216fafc64aab6aa26636dae2db76881b526e614
 python3 rehearse.py additive
 python3 rehearse.py --fixture examples/rehearsal.json
 SR_RUN_POSTGRES=1 python3 -m unittest discover -s tests -p 'test_rehearse.py' -v
 ```
 
-The digest was observed in [R07 hosted CI](https://github.com/Parsa-Emami/schema-rehearsal/actions/runs/47992625897). The report includes the image digest and server version. Independent image vulnerability review and signature verification remain release gates. No Python packages, production connection strings, arbitrary user SQL or external accounts are required. Use a trusted local Docker daemon; Docker access itself is privileged. Containers have no external networking, published ports or host mounts. Abrupt termination or Docker failure may require manual cleanup.
+The current development candidate uses the official PostgreSQL 16.16 Alpine image index, selected after R15 rejected the previous Debian-based image. Its [upstream digest](https://hub.docker.com/layers/library/postgres/16-alpine/) was observed on 2026-12-08. Fresh security and live compatibility acceptance are pending; previous R07 measurements describe the old image. The report includes the image digest and server version. Independent image vulnerability review and signature verification remain release gates. No Python packages, production connection strings, arbitrary user SQL or external accounts are required. Use a trusted local Docker daemon; Docker access itself is privileged. Containers have no external networking, published ports or host mounts. Abrupt termination or Docker failure may require manual cleanup.
 
 | Scenario | Expected outcome |
 | --- | --- |
