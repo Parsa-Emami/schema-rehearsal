@@ -101,11 +101,25 @@ jobs:
           version: v0.70.0
       - name: Record scan and SBOM fingerprints
         run: |
-          trivy --version
+          trivy --version | tee scanner-version.txt
           test -s image-sbom.cdx.json
-          sha256sum image-scan.json image-sbom.cdx.json
+          sha256sum image-scan.json image-sbom.cdx.json | tee image-checksums.txt
       - name: Reject high or critical image findings
-        run: python3 scripts/check_image_scan.py image-scan.json
+        shell: bash
+        run: python3 scripts/check_image_scan.py image-scan.json | tee image-scan-summary.json
+      - name: Preserve scanner evidence
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: pinned-postgres-image-security
+          path: |
+            image-scan.json
+            image-sbom.cdx.json
+            scanner-version.txt
+            image-checksums.txt
+            image-scan-summary.json
+          if-no-files-found: error
+          retention-days: 7
   supply-chain:
     name: Dependency and secret checks
     runs-on: ubuntu-24.04
