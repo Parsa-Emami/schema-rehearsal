@@ -10,3 +10,4 @@
 - Add contract v1 JSON Schemas, unified CLI, local Python API, explicit legacy upgrades and no-overwrite evidence export.
 - Add an experimental static evidence workspace with local report import, contract validation, visualization and request configuration (R09 pilot pending).
 - Add restricted Flyway-style SQL discovery, SHA-256 plan verification and cumulative isolated PostgreSQL migration rehearsals with fail-stop reports.
+- Harden PostgreSQL roles, Docker privileges, JSON and direct execution boundaries; add evidence digest verification, security regressions and optional image SBOM inventory.
