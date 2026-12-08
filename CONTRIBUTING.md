@@ -1,6 +1,13 @@
 # Contributing
 
-Start with the [developer guide](docs/development.md) and [roadmap](ROADMAP.md). Pick a reproducible issue tied to an acceptance criterion and describe the proposed change in English.
+Start with the [starter task catalog](docs/contribution-tasks.md) and [community guide](docs/community.md). Then read the [developer guide](docs/development.md) and [roadmap](ROADMAP.md). Pick a reproducible issue tied to an acceptance criterion and describe the proposed change in English.
+
+## First contribution
+
+1. Choose a scoped starter issue and comment before starting.
+2. Fork/clone the repository, record the exact base revision and create a focused branch.
+3. Run the [first-evidence tutorial](docs/tutorial-first-evidence.md) and relevant tests; offline tasks need no Docker.
+4. Open a PR linking the issue, describe expected and observed behavior, and identify unrun checks.
 
 ## Before opening a pull request
 
