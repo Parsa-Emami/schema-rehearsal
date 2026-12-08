@@ -33,3 +33,5 @@ The attestation steps require network access and an installed, appropriately aut
 Confirm required hosted checks on the actual candidate, active main rules, clean archive tests, documented scope, license, supported platforms, security review, external acceptance and signed provenance/SBOM. Record actual evidence links and commit. The workflow creates a draft prerelease, not proof of public publication; a maintainer reviews it before any release is announced. A prerelease may disclose explicitly accepted noncritical scope exclusions but must not claim stable acceptance while mandatory gates are open.
 
 See [R13 acceptance protocol](r13-acceptance.md), [engineering rules](../RULES.md) and [roadmap](../ROADMAP.md).
+
+Stable release is not enabled by this beta workflow. See [R16 readiness and review ledger](r16-stable-readiness.md) for candidate-bound acceptance requirements and stable-shaped local packaging tests.
