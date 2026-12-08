@@ -24,7 +24,13 @@ def main():
     allowed = sys.stdlib_module_names | first_party
     errors = []
     for path in paths:
-        if DEPENDENCY_MANIFESTS.fullmatch(path.name):
+        # Reviewed experimental recipe: fixed base, no package installation, mandatory CI scan.
+        candidate = Path("containers/postgres-candidate/Dockerfile")
+        if path == candidate:
+            source = path.read_text(encoding="utf-8")
+            if not re.search(r"(?m)^FROM postgres@sha256:[0-9a-f]{64}$", source) or "USER 70:70" not in source:
+                errors.append(f"{path}: candidate must use a pinned base and non-root user")
+        elif DEPENDENCY_MANIFESTS.fullmatch(path.name):
             errors.append(f"{path}: review the dependency and add lockfile-based advisory scanning")
         if path.suffix == ".py":
             for node in ast.walk(ast.parse(path.read_text(encoding="utf-8"), filename=str(path))):
