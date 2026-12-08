@@ -1,0 +1,67 @@
+{
+  "evidence_version": 1,
+  "scope": "Observed main acceptance before R15 final release-automation changes. Not approval of any later revision.",
+  "source_commit": "8bb60e9a41709856a9ca678492774d75d6e01407",
+  "merged_pr": "https://github.com/Parsa-Emami/schema-rehearsal/pull/9",
+  "main_ci": {
+    "url": "https://github.com/Parsa-Emami/schema-rehearsal/actions/runs/48018050874",
+    "status": "success",
+    "jobs": 5,
+    "live_tests": 70,
+    "platforms": [
+      "Linux",
+      "Windows",
+      "macOS"
+    ],
+    "seven_scenarios": "passed"
+  },
+  "codeql": {
+    "url": "https://github.com/Parsa-Emami/schema-rehearsal/actions/runs/48018050983",
+    "status": "success"
+  },
+  "scorecard": {
+    "url": "https://github.com/Parsa-Emami/schema-rehearsal/actions/runs/48018050908",
+    "status": "success"
+  },
+  "runtime": {
+    "image_id": "sha256:8f4256dcb0a1d41889ab2a5ee54277679e0c2ba901f1fa81473f91dee1fbba77",
+    "scan_report_sha256": "563504fbbacb3e84d9e85daba6efadf3af83e394db25a74ed6c4708becaa8449",
+    "sbom_sha256": "f7345091ddbe0299f2d9b0ce41b48e06781b17f2a67d32b94cbcea9294a4c008",
+    "counts": {
+      "CRITICAL": 0,
+      "HIGH": 0,
+      "MEDIUM": 0,
+      "LOW": 0,
+      "UNKNOWN": 0
+    },
+    "artifact": "https://github.com/Parsa-Emami/schema-rehearsal/actions/runs/48018050874/artifacts/16147867523",
+    "scope": "One exact local runtime build; not independent provenance or future-build assurance."
+  },
+  "ruleset": {
+    "url": "https://github.com/Parsa-Emami/schema-rehearsal/rules/28073887",
+    "enforcement": "active",
+    "bypass_actors": 0,
+    "required_checks": [
+      "Local tests",
+      "Dependency and secret checks"
+    ]
+  },
+  "pages": {
+    "deployment": "https://github.com/Parsa-Emami/schema-rehearsal/actions/runs/48018049940",
+    "status": "success",
+    "live_http_status": {
+      "https://parsa-emami.github.io/schema-rehearsal/": 200,
+      "https://parsa-emami.github.io/schema-rehearsal/workspace/": 200
+    }
+  },
+  "release": {
+    "proposed_version": "v0.1.0-beta.1",
+    "tag_created": false,
+    "draft_created": false,
+    "public_release": false,
+    "signed_attestations_verified": false,
+    "independent_human_acceptance": false,
+    "independent_provenance_review": false
+  },
+  "recorded_comment": "https://github.com/Parsa-Emami/schema-rehearsal/pull/9#issuecomment-7510798143"
+}
