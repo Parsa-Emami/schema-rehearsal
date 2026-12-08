@@ -1,0 +1,146 @@
+{
+  "baseline_commit": "efa7287a118358fc3ee9199c56bf5e5dd6cbcece",
+  "schema_git_blob_ids": {
+    "request-v1.json": "16c3a0151c8cc1faadd7fb09877514a57ba09b14",
+    "report-v1.json": "06e0a362758594f451cf0c959ec6dc35321db78f"
+  },
+  "illustrative_live_report": {
+    "schema_version": 1,
+    "mode": "rehearse",
+    "status": "findings",
+    "error": null,
+    "findings": [
+      {
+        "code": "column_removed",
+        "column": "payload"
+      },
+      {
+        "code": "client_incompatible",
+        "client": "old"
+      },
+      {
+        "code": "data_preservation_changed",
+        "field": "payload_digest"
+      }
+    ],
+    "evidence": {
+      "scenario": "destructive",
+      "postgres_version": "16 (illustrative)",
+      "image": "postgres@sha256:0000000000000000000000000000000000000000000000000000000000000000",
+      "fixture": {
+        "rows": 100,
+        "workers": 1,
+        "hold_ms": 2000,
+        "query_budget_ms": 5000,
+        "lock_budget_ms": 3000
+      },
+      "before": {
+        "columns": [
+          "id",
+          "payload"
+        ],
+        "row_count": 100,
+        "id_digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "payload_digest": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+        "details_count": 100,
+        "details_digest": "cccccccccccccccccccccccccccccccc",
+        "indexes": [
+          "CREATE UNIQUE INDEX items_pkey ON items (id)"
+        ],
+        "constraints": [
+          "items_pkey:PRIMARY KEY (id)"
+        ]
+      },
+      "migration": {
+        "outcome": "committed",
+        "elapsed_ms": 2200,
+        "exit_code": 0,
+        "expected_error_sqlstate": null
+      },
+      "clients": {
+        "old": false,
+        "new": true
+      },
+      "lock": {
+        "budget_ms": 3000,
+        "hold_lower_ms": 1850,
+        "hold_upper_ms": 2201,
+        "wait_lower_ms": 1800,
+        "wait_upper_ms": 2050,
+        "held_samples": 20
+      },
+      "workload": {
+        "queries": 8,
+        "errors": 1,
+        "baseline_workers": 1,
+        "max_query_ms": 2049,
+        "lock_wait_samples": 19,
+        "observed_wait_span_ms": 1800
+      },
+      "after": {
+        "columns": [
+          "id"
+        ],
+        "row_count": 100,
+        "id_digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "payload_digest": null,
+        "details_count": 100,
+        "details_digest": "cccccccccccccccccccccccccccccccc",
+        "indexes": [
+          "CREATE UNIQUE INDEX items_pkey ON items (id)"
+        ],
+        "constraints": [
+          "items_pkey:PRIMARY KEY (id)"
+        ]
+      }
+    }
+  },
+  "offline_cases": [
+    {
+      "fixture": "pass.json",
+      "report": {
+        "schema_version": 1,
+        "mode": "check",
+        "status": "ok",
+        "findings": [],
+        "evidence": {
+          "lock_ms": 20,
+          "lock_budget_ms": 200
+        },
+        "error": null
+      },
+      "exit": 0
+    },
+    {
+      "fixture": "finding.json",
+      "report": {
+        "schema_version": 1,
+        "mode": "check",
+        "status": "findings",
+        "findings": [
+          {
+            "code": "column_removed",
+            "table": "orders",
+            "column": "status"
+          },
+          {
+            "code": "old_client_column_missing",
+            "table": "orders",
+            "column": "status"
+          },
+          {
+            "code": "lock_budget_exceeded",
+            "milliseconds": 220,
+            "budget": 200
+          }
+        ],
+        "evidence": {
+          "lock_ms": 220,
+          "lock_budget_ms": 200
+        },
+        "error": null
+      },
+      "exit": 1
+    }
+  ]
+}
