@@ -40,11 +40,24 @@ class ReleasePolicyTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             SCAN["assess"](self.report("not-a-severity"))
 
+    def test_candidate_identity_bound_scan(self):
+        image_id = "sha256:" + "a" * 64
+        report = self.report("LOW") | {"ArtifactName": "schema-rehearsal-postgres-candidate:ci",
+                                        "Metadata": {"ImageID": image_id}}
+        self.assertEqual(SCAN["assess"](report, report["ArtifactName"], image_id)["local_image_id"], image_id)
+        with self.assertRaises(ValueError):
+            SCAN["assess"](report, report["ArtifactName"], "sha256:" + "b" * 64)
+        with self.assertRaises(ValueError):
+            SCAN["assess"](report)
+
     def test_image_reference_consistency(self):
         ci = (ROOT / ".github/workflows/ci.yml").read_text(encoding="utf-8")
         guide = (ROOT / "docs/r07-rehearsal.md").read_text(encoding="utf-8")
         self.assertEqual(ci.count(IMAGE), 3)
         self.assertIn("docker pull " + IMAGE, guide)
+        recipe = (ROOT / "containers/postgres-candidate/Dockerfile").read_text(encoding="utf-8")
+        self.assertIn("FROM " + IMAGE, recipe)
+        self.assertIn("USER 70:70", recipe)
 
     def test_release_workflow_draft_only(self):
         source = (ROOT / ".github/workflows/release.yml").read_text(encoding="utf-8")
