@@ -15,7 +15,17 @@ jobs:
       - uses: actions/checkout@93cb6efe18208431cddfb8368fd83d5badbf9bfd
         with:
           persist-credentials: false
+          fetch-depth: 0
       - run: python3 -m unittest discover -s tests -v
+      - name: R16 same-runner offline baseline comparison
+        shell: bash
+        run: |
+          baseline=$(mktemp -d)
+          trap 'git worktree remove --force "$baseline"' EXIT
+          git worktree add --detach "$baseline" efa7287a118358fc3ee9199c56bf5e5dd6cbcece
+          (cd "$baseline" && python3 benchmark_suite.py run --mode offline --iterations 50 --output "$RUNNER_TEMP/sr-offline-baseline.json")
+          python3 benchmark_suite.py run --mode offline --iterations 50 --output "$RUNNER_TEMP/sr-offline-current.json"
+          python3 benchmark_suite.py compare "$RUNNER_TEMP/sr-offline-baseline.json" "$RUNNER_TEMP/sr-offline-current.json" --threshold-percent 50 --output "$RUNNER_TEMP/sr-offline-comparison.json"
       - name: R15 reproducible beta package and consumer verification
         run: |
           one=$(mktemp -d)
@@ -116,6 +126,9 @@ jobs:
         with:
           name: r16-stable-engineering
           path: |
+            ${{ runner.temp }}/sr-offline-baseline.json
+            ${{ runner.temp }}/sr-offline-current.json
+            ${{ runner.temp }}/sr-offline-comparison.json
             ${{ runner.temp }}/sr-benchmark.json
             ${{ runner.temp }}/sr-performance.json
             ${{ runner.temp }}/sr-reliability.json
