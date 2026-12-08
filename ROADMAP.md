@@ -16,15 +16,15 @@ The proof of concept uses Python's standard library and runs locally on syntheti
 | R04 | Product specification | Draft | Define the MVP input, output, acceptance fixtures, compatibility and exit behavior. |
 | R05 | Architecture | Draft | Review trust boundaries, isolation and failure behavior. Record decisions as ADRs. |
 | R06 | Proof of concept | Implemented | Run the local CLI against passing, failing and invalid fixtures. |
-| R07 | Core engine | R07B hosted tests passed; merge pending | Collect snapshots and measured lock durations from disposable PostgreSQL. Add synthetic concurrent workload and verify compatibility against old and new clients. Record errors and rollbacks alongside the evidence. |
-| R08 | CLI / API | Hosted tests passed; merge pending | Version the fixture and output contracts. Add upgrade and invalid-input coverage. |
+| R07 | Core engine | Hosted and main tests passed; merged | Collect snapshots and measured lock durations from disposable PostgreSQL. Add synthetic concurrent workload and verify compatibility against old and new clients. Record errors and rollbacks alongside the evidence. |
+| R08 | CLI / API | Hosted and main tests passed; merged | Version the fixture and output contracts. Add upgrade and invalid-input coverage. |
 | R09 | Web workspace | Experimental prototype; hosted tests passed; pilot pending | Ship a local UI only if pilot feedback shows that it improves the evidence triage workflow. |
 | R10 | Integrations | Restricted adapter hosted tests passed; native-tool acceptance pending | Add a local adapter around one reference tool with reproducible fixtures and no mandatory paid credentials. |
 | R11 | Security hardening | Hosted tests passed; external assurance pending | Run input-boundary tests and security checks. Exercise pull-request protection and extend the model for live integrations. |
 | R12 | Benchmark | Hosted measured corpus passed; controlled-host comparison pending | Run the included microbenchmark as a baseline. Add a representative corpus and report median, p95 and machine configuration. |
 | R13 | Independent testing | Hosted archive checks passed on Linux, Windows and macOS; independent human review pending | Have external users repeat the demo and confirm failure evidence from a clean checkout. |
-| R14 | Documentation | Hosted documentation checks passed; publication pending | Publish setup, architecture, troubleshooting and versioned CLI documentation. Extend product documentation as R07 integrations land. |
-| R15 | Public beta | Beta packaging and full SBOM validation passed; non-root experiment passed; promoted runtime CI and publication pending | Publish an explicitly marked pre-stable release after reviewing CI, SBOM, signing verification and known limitations. |
+| R14 | Documentation | Hosted checks passed; Pages deployed and reachable | Publish setup, architecture, troubleshooting and versioned CLI documentation. Extend product documentation as R07 integrations land. |
+| R15 | Public beta | Merged main hosted acceptance and runtime scan passed; signed beta publication and independent acceptance pending | Publish an explicitly marked pre-stable release after reviewing CI, SBOM, signing verification and known limitations. |
 | R16 | Stable release | Planned | Close acceptance gaps, verify reproducible release artifacts and publish compatibility and maintenance policies. |
 | R17 | Community development | Planned | Triage public feedback and publish independently reproducible contribution tasks. |
 | R18 | Continuous maintenance | Planned | Review dependencies and CI on a recurring basis. Publish changelogs and document supported versions. |
@@ -54,7 +54,7 @@ The proof of concept uses Python's standard library and runs locally on syntheti
 | P1 | Synthetic demo and API documentation | examples/ and docs/cli.md; network API planned only if needed |
 | P1 | Changelog, semantic versioning and maintenance | CHANGELOG.md and CONTRIBUTING.md; release pending |
 
-R15 and R16 require a green hosted CI run, active rules, signed-artifact verification, documented installation and a product demo that satisfies R07. Record an evidence link and commit for each completed release gate.
+See [R15 final acceptance evidence](docs/evidence/r15-main-acceptance.json) and [release runbook](docs/r15-final.md). R15 and R16 require a green hosted CI run, active rules, signed-artifact verification, documented installation and a product demo that satisfies R07. Record an evidence link and commit for each completed release gate.
 
 The bootstrap CI run and repository settings above were verified on 2026-11-25.
 The [baseline commit](https://github.com/Parsa-Emami/schema-rehearsal/commit/4b68a793447c36ad59f02329992732f7404959c9) contains the offline prototype.
