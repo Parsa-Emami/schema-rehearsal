@@ -26,7 +26,7 @@ node --test tests/workspace.test.cjs
 SR_RUN_POSTGRES=1 python3 -m unittest discover -s tests -v
 ```
 
-The live suite requires the digest-pinned image and a trusted local Docker daemon. The required hosted CI already runs both the local and live suites. The new R11 head must pass before the changes are marked verified. Checked-in ruleset tests verify desired configuration, not active remote enforcement. Verify [the live ruleset](https://github.com/Parsa-Emami/schema-rehearsal/rules/28073887) independently; never attempt destructive branch-protection probes against main.
+The live suite requires the digest-pinned image and a trusted local Docker daemon. The required hosted CI already runs both the local and live suites. [R11 hosted CI](https://github.com/Parsa-Emami/schema-rehearsal/actions/runs/47997859811) and CodeQL passed; external assurance remains open. Checked-in ruleset tests verify desired configuration, not active remote enforcement. Verify [the live ruleset](https://github.com/Parsa-Emami/schema-rehearsal/rules/28073887) independently; never attempt destructive branch-protection probes against main.
 
 ## Evidence integrity
 
