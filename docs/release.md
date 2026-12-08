@@ -1,6 +1,6 @@
 # Release preparation and verification
 
-No stable or public beta release is claimed by R15. The release workflow accepts beta/rc tags only, requires current main and successful main push CI, verifies signed attestations, and creates a draft prerelease. See [R15 beta engineering](r15-beta-release.md). R15/R16 must close the applicable gates in the [acceptance registry](evidence/r13-registry.json), including external image assurance and signed artifact verification. Do not create a tag simply to test packaging.
+No stable or public beta release is claimed by R15. The release workflow accepts beta/rc tags and a gated manual dispatch on main. Both require current main and successful main push CI, verify signed attestations and create only a draft prerelease. See the [final release runbook](r15-final.md). See [R15 beta engineering](r15-beta-release.md). R15/R16 must close the applicable gates in the [acceptance registry](evidence/r13-registry.json), including external image assurance and signed artifact verification. Do not create a tag simply to test packaging.
 
 ## Local build (does not publish)
 
@@ -19,10 +19,10 @@ For an actual release, obtain the archive, SHA256SUMS and SBOM from its official
 sha256sum -c SHA256SUMS
 ```
 
-Use GitHub CLI attestation verification for the actual archive, replacing VERSION with the downloaded version:
+Use GitHub CLI attestation verification for the actual archive, replacing VERSION with the downloaded version and COMMIT with its verified source commit:
 
 ```sh
-gh attestation verify schema-rehearsal-VERSION.tar.gz --repo Parsa-Emami/schema-rehearsal
+gh attestation verify schema-rehearsal-VERSION.tar.gz --repo Parsa-Emami/schema-rehearsal --signer-workflow Parsa-Emami/schema-rehearsal/.github/workflows/release.yml --source-digest COMMIT --deny-self-hosted-runners
 gh attestation verify schema-rehearsal-VERSION.tar.gz --repo Parsa-Emami/schema-rehearsal --predicate-type https://cyclonedx.org/bom
 ```
 
