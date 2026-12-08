@@ -1,36 +1,49 @@
 # R07 — Synthetic PostgreSQL rehearsal
 
-This is the first live-engine increment, not a production migration runner.
+Experimental live engine for disposable synthetic data, not a production migration runner.
 
 ## Run
 
-On a trusted local Docker host, explicitly acquire the official PostgreSQL 16 image:
+On a trusted local Docker host, acquire the official PostgreSQL 16 image by its pinned digest:
 
 ```sh
-docker pull postgres:16
+docker pull postgres@sha256:ce81150802644ddfac1db4da9e63be6f2a3818aa6ee98a7a28838aeea65dc37a
 python3 rehearse.py additive
-python3 rehearse.py destructive
-python3 rehearse.py rollback
+python3 rehearse.py --fixture examples/rehearsal.json
 SR_RUN_POSTGRES=1 python3 -m unittest discover -s tests -p 'test_rehearse.py' -v
 ```
 
-The tag is mutable; the report includes the actual server version, but digest pinning and image vulnerability policy remain release gates. No Python packages, production connection strings, user SQL, or external accounts are required. Use a trusted local Docker daemon and image; Docker access itself is privileged. Containers have no external networking, published ports or host mounts. Data is synthetic and the container is removed on normal or handled failure; abrupt termination or Docker failure may require manual cleanup of the named schema-rehearsal container.
+The digest was observed in [R07 hosted CI](https://github.com/Parsa-Emami/schema-rehearsal/actions/runs/47992625897). The report includes the image digest and server version. Independent image vulnerability review and signature verification remain release gates. No Python packages, production connection strings, arbitrary user SQL or external accounts are required. Use a trusted local Docker daemon; Docker access itself is privileged. Containers have no external networking, published ports or host mounts. Abrupt termination or Docker failure may require manual cleanup.
 
 | Scenario | Expected outcome |
 | --- | --- |
-| additive | Commit, both client probes pass, original data unchanged, observed contention |
+| additive | Commit, both client probes pass, original data unchanged |
 | destructive | Commit, payload removed, old client fails |
-| rollback | SQLSTATE 22012, transaction rolled back, identical baseline snapshot, new client fails |
+| rollback | SQLSTATE 22012, transaction rolled back, identical baseline snapshot |
+| index | Commit, new index recorded in snapshot |
+| foreign-key | Commit, new foreign key recorded |
+| constraint | Commit, new CHECK constraint recorded |
+| data-change | Commit, details digest changes and finding emitted |
 
-The workload begins before the migration. An intentionally held ACCESS EXCLUSIVE lock makes contention observable. The collector samples pg_stat_activity and records waiting samples and their span; it does not measure exact lock hold or wait duration. The maximum query latency includes subprocess and Docker overhead. Migration elapsed time includes the intentional sleep. These synthetic results are not production performance estimates. Data preservation checks cover row count and deterministic digests of the synthetic IDs and payload only, not arbitrary tables, types or constraints. Client compatibility is tested with fixed read queries rather than a real application.
+## Fixture
 
-Exit 0 means no findings, 1 means findings, 2 means execution failure or invalid arguments. The budget applies to end-to-end query latency, not exact lock duration. Existing check.py remains unchanged. The live JSON schema is experimental until R08.
+A local UTF-8 JSON object, maximum 8192 bytes, must have exactly six fields. Unknown, duplicate and out-of-range fields are rejected before starting Docker.
 
-## Acceptance and next work
+| Field | Allowed values |
+| --- | --- |
+| scenario | One of the seven names above |
+| rows | Integer 1–10000 |
+| workers | Integer 1–4 |
+| hold_ms | Integer 500–3000 |
+| query_budget_ms | Integer 0–60000 |
+| lock_budget_ms | Integer 0–60000 |
 
-- Unit tests check report findings, Docker isolation arguments and cleanup.
-- The required Local tests CI job explicitly runs three live PostgreSQL scenarios.
-- No local Docker execution or hosted result is asserted by this document.
-- R07 closure still needs exact or bounded lock instrumentation, configurable validated fixtures, broader data and client probes, image provenance and confirmed live CI evidence.
-- R08 will formalize versioned inputs and outputs after R07 acceptance.
+The workload starts before the migration, which deliberately holds an ACCESS EXCLUSIVE lock on items. The sampler inspects pg_locks for the migration lock and waiting workload sessions. The hold lower bound uses the interval between conservative sample boundaries; the upper bound uses the full client-observed migration duration. Wait lower bound uses the largest observed pg_locks.waitstart age; the upper bound uses the maximum measured workload invocation duration. These are experiment-level bounds, not exact per-request lock timing. They assume ordinary clock behavior and successful sampling. The upper bounds include subprocess overhead; a straddled hold budget emits an uncertainty finding rather than a pass. Missing measurements emit findings.
 
+Snapshots include two synthetic tables, counts, original ID/payload digests, details digest, indexes and constraints. Client probes remain fixed read queries, not real applications. The deliberately injected lock and synthetic workload are not production performance estimates. Arbitrary migrations, arbitrary schema snapshots, write-client compatibility and production connections are out of scope.
+
+Exit 0 means no findings, 1 means findings, 2 means execution failure or invalid arguments. The existing offline check.py remains unchanged. The live JSON contract remains experimental until R08.
+
+## Acceptance
+
+The previous R07 CI run passed all three live scenarios and supply-chain checks; its whitespace check failed on an extra blank line in this document. R07B removes that line, pins the image and extends the mandatory acceptance suite. The new head must pass hosted CI before R07 is marked verified. Image security review and broader independent acceptance remain R11/R13 release gates.
