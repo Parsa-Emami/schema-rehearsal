@@ -14,7 +14,7 @@ GUIDES = ("README.md", "CONTRIBUTING.md", "SECURITY.md", "docs/getting-started.m
           "docs/cli.md", "docs/python-api.md", "docs/troubleshooting.md",
           "docs/development.md", "docs/release.md", "docs/architecture.md",
           "docs/adr/0002-local-contract-and-isolation.md", "docs/r15-beta-release.md",
-          "docs/beta-release-notes.md", "docs/r15-closure.md", "docs/r15-closure-02.md", "docs/r15-closure-03.md", "docs/r15-final.md", "docs/r16-stable-readiness.md", "docs/support-policy.md", "docs/r16-closure.md")
+          "docs/beta-release-notes.md", "docs/r15-closure.md", "docs/r15-closure-02.md", "docs/r15-closure-03.md", "docs/r15-final.md", "docs/r16-stable-readiness.md", "docs/support-policy.md", "docs/r16-closure.md", "docs/community.md", "docs/contribution-tasks.md", "docs/adoption-metrics.md", "docs/tutorial-first-evidence.md")
 HTML = ("docs/index.html", "docs/workspace/index.html")
 LINK = re.compile(r"\[[^\]\n]+\]\(([^)\s]+)\)")
 QUICKSTART = (("schema_rehearsal.py run examples/request-v1.json", 0, "ok"),
