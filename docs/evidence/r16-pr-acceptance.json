@@ -1,0 +1,30 @@
+{
+  "evidence_version": 1,
+  "scope": "R16 corrected pull request automated engineering acceptance, not independent or signed release acceptance",
+  "pr_head": "bc8692838a641ad2024c9fb87c37d0d6a3485494",
+  "checkout_commit": "d173c2c15f31f125f2eb121a0ae213ce82eb0d4f",
+  "merge_commit": "24e1dcd57659df095e36c512d5930dbe27eb0884",
+  "ci": "https://github.com/Parsa-Emami/schema-rehearsal/actions/runs/48022790249",
+  "codeql": "https://github.com/Parsa-Emami/schema-rehearsal/actions/runs/48022790561",
+  "live_tests": 85,
+  "performance_checks_passed": 16,
+  "offline_regressions": 0,
+  "reliability": {
+    "cycles": 14,
+    "elapsed_seconds": 48.055,
+    "cleanup_confirmed": 14
+  },
+  "runtime_image_id": "sha256:a9931f3e6e74044a8704e488618e8083d5cfb41f8486f33eb6ee5c283485899a",
+  "scan_report_sha256": "3f6e5b2e0d6f59e08875de36bb26059984bf6214c39874837fcbf2bff0da526b",
+  "scan_counts": {
+    "CRITICAL": 0,
+    "HIGH": 0,
+    "MEDIUM": 0,
+    "LOW": 0,
+    "UNKNOWN": 0
+  },
+  "stable_shaped_archive_checks": 18,
+  "stable_archive_signed_attestations_verified": false,
+  "independent_acceptance": false,
+  "stable_publication": false
+}
