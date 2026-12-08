@@ -49,4 +49,4 @@ The API is synchronous and local. No HTTP server, credentials or external servic
 
 The original check.py and rehearse.py commands and unversioned fixtures remain available with their original output shapes. The upgrade command wraps a legacy fixture after strict v1 validation; it rejects already-versioned or invalid data rather than silently rewriting it. Some formerly permissive offline inputs are rejected by v1 (e.g. duplicate columns or invalid identifier types). Future incompatible contract changes require a new version and explicit migration; version 1 here is the contract version, not a stable product release.
 
-Run python3 scripts/benchmark.py for the existing offline microbenchmark; see R12 for representative measurements.
+Run python3 scripts/benchmark.py for the legacy microbenchmark, or python3 benchmark_suite.py run --mode offline for the R12 corpus. See [benchmark methodology](r12-benchmark.md).
