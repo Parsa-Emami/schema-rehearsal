@@ -206,7 +206,12 @@ def collect(mode, iterations, repetitions, smoke):
         cases.extend(offline_case(t, c, iterations) for t, c in OFFLINE_CASES)
     if mode in ("live", "all"):
         live = LIVE_CASES[:1] if smoke else LIVE_CASES
-        cases.extend(live_case(s, r, w, repetitions) for s, r, w in live)
+        expected_image = resolve_runtime()
+        for s, r, w in live:
+            case = live_case(s, r, w, repetitions)
+            if case["configuration"]["image"] != expected_image:
+                raise RuntimeError("runtime changed during benchmark corpus")
+            cases.append(case)
     return {"benchmark_version": VERSION, "mode": mode, "smoke": smoke,
             "machine": machine(mode), "source": revision(), "cases": cases}
 
