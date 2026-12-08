@@ -1,5 +1,6 @@
 """Check a candidate's bytes, inventory and packaged consumer behavior."""
 import argparse
+import hashlib
 import json
 import re
 import runpy
@@ -36,8 +37,12 @@ def verify(directory, tag, commit, live=False):
         base = Path(tmp)
         root = ACCEPT["extract_archive"](archive, base / "extract", "schema-rehearsal-" + tag)
         # Compare the image reference with the actual packaged source without importing it.
-        source = (root / "rehearse.py").read_text(encoding="utf-8")
-        if 'IMAGE = "' + image_ref + '"' not in source.splitlines():
+        source = (root / "runtime_image.py").read_text(encoding="utf-8")
+        recipe = (root / "containers/postgres-candidate/Dockerfile").read_text(encoding="utf-8")
+        if ('BASE_IMAGE = "' + image_ref + '"' not in source.splitlines()
+                or "FROM " + image_ref not in recipe.splitlines()
+                or image["properties"] != [{"name": "schema-rehearsal:role", "value": "local-runtime-build-base"},
+                                          {"name": "schema-rehearsal:recipe-sha256", "value": hashlib.sha256(recipe.encode("utf-8")).hexdigest()}]):
             raise ValueError("packaged image mismatch")
         work = base / "consumer"
         work.mkdir()
