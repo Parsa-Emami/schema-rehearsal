@@ -1,0 +1,126 @@
+{
+  "registry_version": 1,
+  "scope": "R01–R13 review; hosted checks are not independent acceptance",
+  "phases": [
+    {
+      "phase": "R01",
+      "status": "draft",
+      "remaining": "Document user problems and existing workarounds."
+    },
+    {
+      "phase": "R02",
+      "status": "pending",
+      "remaining": "Reproduce reference-tool comparisons with versioned evidence."
+    },
+    {
+      "phase": "R03",
+      "status": "pending",
+      "remaining": "Three independent user discovery sessions."
+    },
+    {
+      "phase": "R04",
+      "status": "draft",
+      "remaining": "Accept MVP scope and product specification."
+    },
+    {
+      "phase": "R05",
+      "status": "draft",
+      "remaining": "Review architecture decisions and residual risks."
+    },
+    {
+      "phase": "R06",
+      "status": "hosted_checks_passed",
+      "remaining": "Independent clean-environment acceptance.",
+      "evidence": "https://github.com/Parsa-Emami/schema-rehearsal/actions/runs/47998721246"
+    },
+    {
+      "phase": "R07",
+      "status": "hosted_checks_passed",
+      "commit": "4d27ae7bc8d489eeccb1706d6fadd3b41dfc1a7b",
+      "evidence": "https://github.com/Parsa-Emami/schema-rehearsal/actions/runs/47993254243",
+      "remaining": "Seven synthetic scenarios; independent acceptance pending."
+    },
+    {
+      "phase": "R08",
+      "status": "hosted_checks_passed",
+      "commit": "7ff35909d542db1dec105e53e7b082770a405a44",
+      "evidence": "https://github.com/Parsa-Emami/schema-rehearsal/actions/runs/47993810806",
+      "remaining": "Versioned CLI/API; independent acceptance pending."
+    },
+    {
+      "phase": "R09",
+      "status": "hosted_checks_passed",
+      "commit": "0c0964e112ea9119732789fa172c79e3803d5c60",
+      "evidence": "https://github.com/Parsa-Emami/schema-rehearsal/actions/runs/47994512552",
+      "remaining": "Workspace pilot and accessibility review pending."
+    },
+    {
+      "phase": "R10",
+      "status": "hosted_checks_passed",
+      "commit": "0103f8698770de7c5609f0cc50f6ce1544499dcf",
+      "evidence": "https://github.com/Parsa-Emami/schema-rehearsal/actions/runs/47995238488",
+      "remaining": "Restricted adapter only; native tool acceptance pending."
+    },
+    {
+      "phase": "R11",
+      "status": "hosted_checks_passed",
+      "commit": "b21096e3c67d5086b9269f8e550d92ac315a5da4",
+      "evidence": "https://github.com/Parsa-Emami/schema-rehearsal/actions/runs/47997859811",
+      "remaining": "Image vulnerability/provenance and remote enforcement pending."
+    },
+    {
+      "phase": "R12",
+      "status": "hosted_checks_passed",
+      "commit": "cf0906275168b9b73c08ad68cb4216fae46cfe4f",
+      "evidence": "https://github.com/Parsa-Emami/schema-rehearsal/actions/runs/47998721246",
+      "remaining": "Measured corpus passed; controlled-host comparison and independent repetition pending."
+    },
+    {
+      "phase": "R13",
+      "status": "pending",
+      "remaining": "New archive CI, independent human acceptance and blocker closure."
+    }
+  ],
+  "gates": [
+    {
+      "id": "G01",
+      "status": "open",
+      "requirement": "Final main merge and required hosted checks on release candidate."
+    },
+    {
+      "id": "G02",
+      "status": "open",
+      "requirement": "Live ruleset enforcement independently checked."
+    },
+    {
+      "id": "G03",
+      "status": "open",
+      "requirement": "Pinned image vulnerability and provenance evidence reviewed."
+    },
+    {
+      "id": "G04",
+      "status": "open",
+      "requirement": "Independent user onboarding and workspace pilot."
+    },
+    {
+      "id": "G05",
+      "status": "open",
+      "requirement": "Release archive, SBOM and actual signed attestations independently verified."
+    },
+    {
+      "id": "G06",
+      "status": "open",
+      "requirement": "Release scope and native-tool limitations explicitly accepted."
+    },
+    {
+      "id": "G07",
+      "status": "open",
+      "requirement": "Cross-platform and browser/accessibility acceptance for supported scope."
+    },
+    {
+      "id": "G08",
+      "status": "open",
+      "requirement": "Controlled-host benchmark repetition and review."
+    }
+  ]
+}
