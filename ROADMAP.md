@@ -21,8 +21,8 @@ The proof of concept uses Python's standard library and runs locally on syntheti
 | R09 | Web workspace | Experimental prototype; hosted tests passed; pilot pending | Ship a local UI only if pilot feedback shows that it improves the evidence triage workflow. |
 | R10 | Integrations | Restricted adapter hosted tests passed; native-tool acceptance pending | Add a local adapter around one reference tool with reproducible fixtures and no mandatory paid credentials. |
 | R11 | Security hardening | Hosted tests passed; external assurance pending | Run input-boundary tests and security checks. Exercise pull-request protection and extend the model for live integrations. |
-| R12 | Benchmark | Corpus and measurement suite implemented; final CI pending | Run the included microbenchmark as a baseline. Add a representative corpus and report median, p95 and machine configuration. |
-| R13 | Independent testing | Planned | Have external users repeat the demo and confirm failure evidence from a clean checkout. |
+| R12 | Benchmark | Hosted measured corpus passed; controlled-host comparison pending | Run the included microbenchmark as a baseline. Add a representative corpus and report median, p95 and machine configuration. |
+| R13 | Independent testing | Automated archive harness and external protocol implemented; CI and independent human review pending | Have external users repeat the demo and confirm failure evidence from a clean checkout. |
 | R14 | Documentation | Partial | Publish setup, architecture, troubleshooting and versioned CLI documentation. Extend product documentation as R07 integrations land. |
 | R15 | Public beta | Planned | Publish an explicitly marked pre-stable release after reviewing CI, SBOM, signing verification and known limitations. |
 | R16 | Stable release | Planned | Close acceptance gaps, verify reproducible release artifacts and publish compatibility and maintenance policies. |
