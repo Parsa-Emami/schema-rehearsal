@@ -70,8 +70,34 @@ def discover(directory):
         os.close(fd)
 
 
+def validate_plan(plan):
+    if type(plan) is not dict or set(plan) != {"integration_version", "adapter", "fixture", "migrations"}:
+        raise ContractError("invalid_plan")
+    if type(plan["integration_version"]) is not int or plan["integration_version"] != 1 or plan["adapter"] != ADAPTER:
+        raise ContractError("invalid_plan")
+    if type(plan["fixture"]) is not dict or plan["fixture"] != FIXTURE or any(type(v) is not int for v in plan["fixture"].values()):
+        raise ContractError("invalid_plan")
+    items = plan["migrations"]
+    if type(items) is not list or not 1 <= len(items) <= MAX_FILES:
+        raise ContractError("invalid_plan")
+    prior = 0
+    for item in items:
+        if type(item) is not dict or set(item) != {"version", "filename", "sha256", "bytes", "scenario"}:
+            raise ContractError("invalid_plan")
+        name = item["filename"]
+        match = NAME.fullmatch(name) if type(name) is str else None
+        version = item["version"]
+        if (not match or type(version) is not int or not prior < version == int(match.group(1))
+                or type(item["sha256"]) is not str or not re.fullmatch("[0-9a-f]{64}", item["sha256"])
+                or type(item["bytes"]) is not int or not 1 <= item["bytes"] <= MAX_BYTES
+                or type(item["scenario"]) is not str or item["scenario"] not in SCENARIOS):
+            raise ContractError("invalid_plan")
+        prior = version
+
+
 def run_plan(plan):
     """Apply ordered, supported steps in one fresh sandbox; stop on non-pass."""
+    validate_plan(plan)
     result = {"integration_version": 1, "adapter": ADAPTER, "status": "ok",
               "plan": plan, "steps": [], "error": None}
     with Sandbox() as db:
