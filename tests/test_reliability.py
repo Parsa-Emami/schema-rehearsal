@@ -2,8 +2,8 @@ import json
 import os
 import subprocess
 import unittest
-from unittest.mock import patch
-from rehearse import Sandbox, rehearse, seed_sql
+from unittest.mock import Mock, patch
+from rehearse import Sandbox, rehearse, seed_sql, rehearse_in_sandbox
 from schema_api import run_request
 from contracts import upgrade_legacy
 
@@ -41,6 +41,20 @@ class CleanupFaultTests(unittest.TestCase):
         with patch("rehearse.run", return_value=completed()):
             db.__exit__(None, None, None)
         self.assertFalse(db.created)
+
+    def test_partial_worker_start_stops_and_joins_only_started_thread(self):
+        db = Mock()
+        db.value.side_effect = [json.dumps({"columns": ["id", "payload"]}), "16"]
+        started = Mock()
+        started.is_alive.return_value = False
+        failed = Mock()
+        failed.start.side_effect = RuntimeError("thread startup failed")
+        with patch("rehearse.threading.Thread", side_effect=[started, failed]):
+            with self.assertRaisesRegex(RuntimeError, "thread startup failed"):
+                rehearse_in_sandbox(db, "additive", 10000, 100, 1, 2000, 10000)
+        started.join.assert_called_once()
+        failed.join.assert_not_called()
+        db.query.assert_not_called()
 
     def test_unavailable_runtime_does_not_start_container(self):
         with patch("rehearse.resolve_runtime", side_effect=RuntimeError("unavailable")), patch("rehearse.run") as run:
