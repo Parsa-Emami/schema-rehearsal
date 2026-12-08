@@ -105,7 +105,21 @@ jobs:
           SR_RUN_POSTGRES: '1'
         run: python3 -m unittest discover -s tests -v
       - name: R12 measured synthetic benchmark corpus
-        run: python3 benchmark_suite.py run --mode all --iterations 20 --repetitions 3 --output "$RUNNER_TEMP/sr-benchmark.json"
+        shell: bash
+        run: |
+          sha=$(git rev-parse HEAD)
+          git diff --exit-code HEAD --
+          git status --short
+          clean=$(mktemp -d)
+          trap 'git worktree remove --force "$clean"' EXIT
+          git worktree add --detach "$clean" "$sha"
+          (
+            cd "$clean"
+            test "$(git rev-parse HEAD)" = "$sha"
+            test -z "$(git status --porcelain)"
+            python3 benchmark_suite.py run --mode all --iterations 20 --repetitions 3 --output "$RUNNER_TEMP/sr-benchmark.json"
+            test -z "$(git status --porcelain)"
+          )
       - name: R16 performance safety ceilings
         shell: bash
         run: python3 scripts/check_performance.py "$RUNNER_TEMP/sr-benchmark.json" --commit "$(git rev-parse HEAD)" --image "$SR_RUNTIME_IMAGE_ID" | tee "$RUNNER_TEMP/sr-performance.json"
