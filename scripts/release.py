@@ -46,10 +46,12 @@ def main():
     # Track the optional live runtime image; its internal packages need a separate image SBOM.
     # Resolve the root module when invoked as scripts/release.py.
     sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-    from rehearse import IMAGE
+    from runtime_image import BASE_IMAGE as IMAGE, recipe_sha256
     digest = IMAGE.split("sha256:", 1)[1]
     image = {"type": "container", "bom-ref": IMAGE, "name": "postgres",
              "version": "sha256:" + digest, "scope": "optional",
+             "properties": [{"name": "schema-rehearsal:role", "value": "local-runtime-build-base"},
+                            {"name": "schema-rehearsal:recipe-sha256", "value": recipe_sha256()}],
              "hashes": [{"alg": "SHA-256", "content": digest}]}
     commit = subprocess.check_output(["git", "rev-parse", "HEAD"], text=True).strip()
     component["properties"] = [{"name": "schema-rehearsal:source-commit", "value": commit}]
