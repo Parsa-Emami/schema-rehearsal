@@ -18,8 +18,8 @@ The proof of concept uses Python's standard library and runs locally on syntheti
 | R06 | Proof of concept | Implemented | Run the local CLI against passing, failing and invalid fixtures. |
 | R07 | Core engine | R07B hosted tests passed; merge pending | Collect snapshots and measured lock durations from disposable PostgreSQL. Add synthetic concurrent workload and verify compatibility against old and new clients. Record errors and rollbacks alongside the evidence. |
 | R08 | CLI / API | Hosted tests passed; merge pending | Version the fixture and output contracts. Add upgrade and invalid-input coverage. |
-| R09 | Web workspace | Experimental prototype; CI and pilot pending | Ship a local UI only if pilot feedback shows that it improves the evidence triage workflow. |
-| R10 | Integrations | Planned | Add a local adapter around one reference tool with reproducible fixtures and no mandatory paid credentials. |
+| R09 | Web workspace | Experimental prototype; hosted tests passed; pilot pending | Ship a local UI only if pilot feedback shows that it improves the evidence triage workflow. |
+| R10 | Integrations | Restricted Flyway-style adapter implemented; CI and native-tool acceptance pending | Add a local adapter around one reference tool with reproducible fixtures and no mandatory paid credentials. |
 | R11 | Security hardening | Partial | Run input-boundary tests and security checks. Exercise pull-request protection and extend the model for live integrations. |
 | R12 | Benchmark | Partial | Run the included microbenchmark as a baseline. Add a representative corpus and report median, p95 and machine configuration. |
 | R13 | Independent testing | Planned | Have external users repeat the demo and confirm failure evidence from a clean checkout. |
@@ -38,7 +38,7 @@ The proof of concept uses Python's standard library and runs locally on syntheti
 | P0 | Free core and local operation | Standard-library runtime; RULES.md |
 | P0 | Installation and English README | README.md |
 | P0 | Unit tests | Direct engine assertions in tests/ |
-| P0 | Integration tests | CLI with synthetic fixtures; external adapters planned |
+| P0 | Integration tests | CLI with synthetic fixtures and restricted Flyway-style adapter; native tool execution pending |
 | P0 | End-to-end tests | Process-level proof-of-concept checks; product E2E planned |
 | P0 | CI/CD | [Initial hosted CI passed](https://github.com/Parsa-Emami/schema-rehearsal/actions/runs/45611452177); draft-release workflow committed |
 | P0 | Branch protection | [Active Protect main ruleset](https://github.com/Parsa-Emami/schema-rehearsal/rules/28073887) and .github/rulesets/main.json |
