@@ -61,7 +61,7 @@ def matches(value, spec):
     known = {"$schema", "$id", "title", "description", "type", "const", "enum",
              "oneOf", "properties", "required", "additionalProperties",
              "items", "minItems", "maxItems", "uniqueItems", "minLength",
-             "maxLength", "pattern", "minimum", "maximum"}
+             "maxLength", "pattern", "minimum", "maximum", "propertyNames"}
     if set(spec) - known:
         raise RuntimeError("unsupported bundled schema keyword")
     if "oneOf" in spec and sum(matches(value, branch) for branch in spec["oneOf"]) != 1:
@@ -82,7 +82,7 @@ def matches(value, spec):
         if any(key not in value for key in spec.get("required", [])):
             return False
         for key, item in value.items():
-            if type(key) is not str:
+            if type(key) is not str or ("propertyNames" in spec and not matches(key, spec["propertyNames"])):
                 return False
             child = props.get(key, spec.get("additionalProperties", True))
             if child is False or (type(child) is dict and not matches(item, child)):
@@ -114,7 +114,11 @@ def validate_request(document):
         raise ContractError("invalid_request")
     if type(document.get("schema_version")) is not int or document["schema_version"] != VERSION:
         raise ContractError("unsupported_version")
-    if not matches(document, schema("request")):
+    try:
+        valid = matches(document, schema("request"))
+    except (ValueError, TypeError, RecursionError):
+        valid = False
+    if not valid:
         raise ContractError("invalid_request")
     if document["mode"] == "rehearse" and len(json.dumps(document, ensure_ascii=False).encode("utf-8")) > MAX_LIVE_INPUT:
         raise ContractError("input_too_large")
