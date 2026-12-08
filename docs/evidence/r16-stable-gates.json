@@ -1,0 +1,87 @@
+{
+  "readiness_version": 1,
+  "target": "v1.0.0",
+  "candidate_commit": null,
+  "gates": [
+    {
+      "id": "S01",
+      "requirement": "Published and independently verified beta release",
+      "status": "open",
+      "reviewer": null,
+      "evidence": [],
+      "reviewed_commit": null
+    },
+    {
+      "id": "S02",
+      "requirement": "Exact stable candidate main CI, CodeQL and protected branch evidence",
+      "status": "open",
+      "reviewer": null,
+      "evidence": [],
+      "reviewed_commit": null
+    },
+    {
+      "id": "S03",
+      "requirement": "Independent product scope and architecture review (R01–R05)",
+      "status": "open",
+      "reviewer": null,
+      "evidence": [],
+      "reviewed_commit": null
+    },
+    {
+      "id": "S04",
+      "requirement": "Independent security, runtime provenance and package inventory review",
+      "status": "open",
+      "reviewer": null,
+      "evidence": [],
+      "reviewed_commit": null
+    },
+    {
+      "id": "S05",
+      "requirement": "Independent user onboarding and workspace pilot",
+      "status": "open",
+      "reviewer": null,
+      "evidence": [],
+      "reviewed_commit": null
+    },
+    {
+      "id": "S06",
+      "requirement": "Contract compatibility and supported-platform/accessibility review",
+      "status": "open",
+      "reviewer": null,
+      "evidence": [],
+      "reviewed_commit": null
+    },
+    {
+      "id": "S07",
+      "requirement": "Controlled-host benchmark comparison and reliability review",
+      "status": "open",
+      "reviewer": null,
+      "evidence": [],
+      "reviewed_commit": null
+    },
+    {
+      "id": "S08",
+      "requirement": "Upgrade/rollback and maintenance policy acceptance",
+      "status": "open",
+      "reviewer": null,
+      "evidence": [],
+      "reviewed_commit": null
+    },
+    {
+      "id": "S09",
+      "requirement": "Stable archive, SBOM and signed attestation verification",
+      "status": "open",
+      "reviewer": null,
+      "evidence": [],
+      "reviewed_commit": null
+    },
+    {
+      "id": "S10",
+      "requirement": "Maintainer approval of exact stable candidate and publication decision",
+      "status": "open",
+      "reviewer": null,
+      "evidence": [],
+      "reviewed_commit": null
+    }
+  ]
+}
