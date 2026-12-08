@@ -444,7 +444,7 @@
             },
             "image": {
               "type": "string",
-              "pattern": "^postgres@sha256:[0-9a-f]{64}$"
+              "pattern": "^(?:postgres@)?sha256:[0-9a-f]{64}$"
             },
             "fixture": {
               "type": "object",
@@ -1036,7 +1036,7 @@
             },
             "image": {
               "type": "string",
-              "pattern": "^postgres@sha256:[0-9a-f]{64}$"
+              "pattern": "^(?:postgres@)?sha256:[0-9a-f]{64}$"
             },
             "fixture": {
               "type": "object",
