@@ -15,3 +15,4 @@
 - Add clean consumer archive acceptance, multi-platform offline CI, live packaged smoke/acceptance, R12 measured evidence summary and independent pilot protocol.
 - Add R14 onboarding, Python API, troubleshooting, developer and release guides, architecture ADR, responsive documentation portal and executable documentation checks.
 - Add canonical beta/rc versioning, deterministic source packaging, actual candidate verification, pinned image scanning and package inventory evidence, and draft-only signed prerelease automation (R15 acceptance pending).
+- Record the actual R15 image-security blocker, rotate the candidate PostgreSQL digest, strengthen scan coverage, add pinned full project SBOM schema validation and require live main rules at release preflight.
