@@ -73,7 +73,8 @@ class StableGateTests(unittest.TestCase):
         self.assertFalse(result["independent_evidence_authenticated"])
         self.assertFalse(result["publication_authorized"])
         self.assertEqual(STABLE["assess"](record, "c" * 40)["status"], "blocked")
-        for field, value in (("reviewed_commit", "c" * 40), ("evidence", []), ("reviewer", "")):
+        for field, value in (("reviewed_commit", "c" * 40), ("evidence", []), ("reviewer", ""),
+                             ("requirement", "weakened gate")):
             invalid = copy.deepcopy(record)
             invalid["gates"][0][field] = value
             with self.assertRaises(ValueError):
