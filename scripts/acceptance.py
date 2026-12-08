@@ -17,7 +17,8 @@ TAG = "v0.0.0"
 PREFIX = "schema-rehearsal-" + TAG
 REQUIRED = ("schema_rehearsal.py", "check.py", "rehearse.py", "migration_adapter.py",
             "evidence_integrity.py", "benchmark_suite.py", "schemas/request-v1.json",
-            "schemas/report-v1.json", "docs/workspace/index.html", "LICENSE", "README.md")
+            "schemas/report-v1.json", "docs/workspace/index.html", "LICENSE", "README.md", "runtime_image.py",
+            "scripts/prepare_runtime.py", "containers/postgres-candidate/Dockerfile")
 
 
 def require(condition, message):
