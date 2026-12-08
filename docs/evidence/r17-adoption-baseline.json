@@ -1,0 +1,25 @@
+{
+  "measurement_version": 1,
+  "observed_date_utc": "2026-12-08",
+  "scope": "Public repository snapshot before R17 starter issue creation",
+  "source": "https://api.github.com/repos/Parsa-Emami/schema-rehearsal",
+  "issues_source": "https://api.github.com/repos/Parsa-Emami/schema-rehearsal/issues?state=all&per_page=100",
+  "stars": 2,
+  "forks": 0,
+  "subscribers": 0,
+  "open_issues_count_including_prs": 5,
+  "open_non_pr_issues": 0,
+  "open_prs": 5,
+  "public_releases": 0,
+  "discussions_enabled": false,
+  "external_contributor_count": null,
+  "independent_users": null,
+  "downloads": null,
+  "maintainer_created_starter_issues": [
+    "https://github.com/Parsa-Emami/schema-rehearsal/issues/12",
+    "https://github.com/Parsa-Emami/schema-rehearsal/issues/13",
+    "https://github.com/Parsa-Emami/schema-rehearsal/issues/14",
+    "https://github.com/Parsa-Emami/schema-rehearsal/issues/15"
+  ],
+  "limitations": "Single observed baseline; starter tasks created afterwards. No inference of external adoption or installations."
+}
