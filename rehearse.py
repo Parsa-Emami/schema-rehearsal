@@ -171,104 +171,109 @@ def findings_for(report, budget):
 
 
 def rehearse(scenario, budget, rows=100, worker_count=1, hold_ms=2000, lock_budget=10000):
-    migration, new_query, expected_commit = SCENARIOS[scenario]
     with Sandbox() as db:
         db.value(seed_sql(rows))
-        before = json.loads(db.value(SNAPSHOT))
-        version = db.value("SHOW server_version;")
-        stop = threading.Event()
-        baseline = [threading.Event() for _ in range(worker_count)]
-        latencies, errors, waits, observer_errors = [], [], [], []
-        wait_ages, held_samples = [], []
+        return rehearse_in_sandbox(db, scenario, budget, rows, worker_count, hold_ms, lock_budget)
 
-        def workload(started):
-            while not stop.is_set():
-                start = time.monotonic()
-                try:
-                    result = db.query(OLD_CLIENT + " SELECT label FROM item_details LIMIT 1;", "sr-workload")
-                    latencies.append(round((time.monotonic() - start) * 1000, 3))
-                    if result.returncode:
-                        errors.append("query_failed")
-                    else:
-                        started.set()
-                except (OSError, subprocess.TimeoutExpired):
-                    errors.append("execution_failed")
-                    return
-                stop.wait(0.04)
 
-        def observe():
-            while not stop.is_set():
-                try:
-                    start = time.monotonic()
-                    sample = json.loads(db.value(LOCK_SAMPLE))
-                    end = time.monotonic()
-                    if sample["wait_ms"] is not None:
-                        waits.append(end)
-                        wait_ages.append(max(0, sample["wait_ms"]))
-                    if sample["held"]:
-                        held_samples.append((start, end))
-                except (RuntimeError, OSError, ValueError, RecursionError, subprocess.TimeoutExpired):
-                    observer_errors.append("sampling_failed")
-                    return
-                stop.wait(0.04)
+def rehearse_in_sandbox(db, scenario, budget, rows, worker_count, hold_ms, lock_budget):
+    """Collect one step against an already seeded, isolated synthetic database."""
+    migration, new_query, expected_commit = SCENARIOS[scenario]
+    before = json.loads(db.value(SNAPSHOT))
+    version = db.value("SHOW server_version;")
+    stop = threading.Event()
+    baseline = [threading.Event() for _ in range(worker_count)]
+    latencies, errors, waits, observer_errors = [], [], [], []
+    wait_ages, held_samples = [], []
 
-        workers = [threading.Thread(target=workload, args=(event,)) for event in baseline]
-        workers.append(threading.Thread(target=observe))
-        for worker in workers:
-            worker.start()
-        try:
-            deadline = time.monotonic() + 8
-            for event in baseline:
-                if not event.wait(max(0, deadline - time.monotonic())):
-                    raise RuntimeError("workload did not establish a successful baseline")
-            # Deliberately hold a table lock in the synthetic experiment.
-            # A failing SQL statement disconnects psql and PostgreSQL rolls back.
+    def workload(started):
+        while not stop.is_set():
             start = time.monotonic()
-            result = db.query("BEGIN; LOCK TABLE items IN ACCESS EXCLUSIVE MODE; "
-                              f"SELECT pg_sleep({hold_ms / 1000:.3f}); " + migration + " COMMIT;", "sr-migration")
-            elapsed = round((time.monotonic() - start) * 1000, 3)
-        finally:
-            stop.set()
-            for worker in workers:
-                worker.join()
-        if observer_errors:
-            raise RuntimeError("lock sampling failed")
-        after = json.loads(db.value(SNAPSHOT))
-        committed = result.returncode == 0
-        if committed != expected_commit:
-            raise RuntimeError("unexpected migration outcome")
-        if not committed and "22012:" not in result.stderr:
-            raise RuntimeError("unexpected rollback error; expected division by zero")
-        if not committed and before != after:
-            raise RuntimeError("failed migration did not preserve the baseline snapshot")
-        report = {
-            "scenario": scenario, "postgres_version": version, "image": IMAGE,
-            "fixture": {"rows": rows, "workers": worker_count, "hold_ms": hold_ms,
-                        "query_budget_ms": budget, "lock_budget_ms": lock_budget},
-            "before": before, "after": after,
-            "migration": {"outcome": "committed" if committed else "rolled_back",
-                          "elapsed_ms": elapsed, "exit_code": result.returncode,
-                          "expected_error_sqlstate": None if committed else "22012"},
-            "clients": {"old": db.query(OLD_CLIENT).returncode == 0,
-                        "new": db.query(new_query).returncode == 0},
-            "lock": {"budget_ms": lock_budget,
-                     "hold_lower_ms": math.floor(max(0, (held_samples[-1][0] - held_samples[0][1]) * 1000))
-                     if held_samples else None,
-                     "hold_upper_ms": math.ceil(elapsed + 1),
-                     "wait_lower_ms": math.floor(max(wait_ages)) if wait_ages else None,
-                     "wait_upper_ms": math.ceil(max(latencies, default=0) + 1)
-                     if wait_ages and "execution_failed" not in errors else None,
-                     "held_samples": len(held_samples)},
-            "workload": {"queries": len(latencies), "errors": len(errors),
-                         "baseline_workers": sum(event.is_set() for event in baseline),
-                         "max_query_ms": max(latencies, default=0),
-                         "lock_wait_samples": len(waits),
-                         "observed_wait_span_ms": round((waits[-1] - waits[0]) * 1000, 3)
-                         if waits else None},
-        }
-        report["findings"] = findings_for(report, budget)
-        report["status"] = "findings" if report["findings"] else "ok"
-        return report
+            try:
+                result = db.query(OLD_CLIENT + " SELECT label FROM item_details LIMIT 1;", "sr-workload")
+                latencies.append(round((time.monotonic() - start) * 1000, 3))
+                if result.returncode:
+                    errors.append("query_failed")
+                else:
+                    started.set()
+            except (OSError, subprocess.TimeoutExpired):
+                errors.append("execution_failed")
+                return
+            stop.wait(0.04)
+
+    def observe():
+        while not stop.is_set():
+            try:
+                start = time.monotonic()
+                sample = json.loads(db.value(LOCK_SAMPLE))
+                end = time.monotonic()
+                if sample["wait_ms"] is not None:
+                    waits.append(end)
+                    wait_ages.append(max(0, sample["wait_ms"]))
+                if sample["held"]:
+                    held_samples.append((start, end))
+            except (RuntimeError, OSError, ValueError, RecursionError, subprocess.TimeoutExpired):
+                observer_errors.append("sampling_failed")
+                return
+            stop.wait(0.04)
+
+    workers = [threading.Thread(target=workload, args=(event,)) for event in baseline]
+    workers.append(threading.Thread(target=observe))
+    for worker in workers:
+        worker.start()
+    try:
+        deadline = time.monotonic() + 8
+        for event in baseline:
+            if not event.wait(max(0, deadline - time.monotonic())):
+                raise RuntimeError("workload did not establish a successful baseline")
+        # Deliberately hold a table lock in the synthetic experiment.
+        # A failing SQL statement disconnects psql and PostgreSQL rolls back.
+        start = time.monotonic()
+        result = db.query("BEGIN; LOCK TABLE items IN ACCESS EXCLUSIVE MODE; "
+                          f"SELECT pg_sleep({hold_ms / 1000:.3f}); " + migration + " COMMIT;", "sr-migration")
+        elapsed = round((time.monotonic() - start) * 1000, 3)
+    finally:
+        stop.set()
+        for worker in workers:
+            worker.join()
+    if observer_errors:
+        raise RuntimeError("lock sampling failed")
+    after = json.loads(db.value(SNAPSHOT))
+    committed = result.returncode == 0
+    if committed != expected_commit:
+        raise RuntimeError("unexpected migration outcome")
+    if not committed and "22012:" not in result.stderr:
+        raise RuntimeError("unexpected rollback error; expected division by zero")
+    if not committed and before != after:
+        raise RuntimeError("failed migration did not preserve the baseline snapshot")
+    report = {
+        "scenario": scenario, "postgres_version": version, "image": IMAGE,
+        "fixture": {"rows": rows, "workers": worker_count, "hold_ms": hold_ms,
+                    "query_budget_ms": budget, "lock_budget_ms": lock_budget},
+        "before": before, "after": after,
+        "migration": {"outcome": "committed" if committed else "rolled_back",
+                      "elapsed_ms": elapsed, "exit_code": result.returncode,
+                      "expected_error_sqlstate": None if committed else "22012"},
+        "clients": {"old": db.query(OLD_CLIENT).returncode == 0,
+                    "new": db.query(new_query).returncode == 0},
+        "lock": {"budget_ms": lock_budget,
+                 "hold_lower_ms": math.floor(max(0, (held_samples[-1][0] - held_samples[0][1]) * 1000))
+                 if held_samples else None,
+                 "hold_upper_ms": math.ceil(elapsed + 1),
+                 "wait_lower_ms": math.floor(max(wait_ages)) if wait_ages else None,
+                 "wait_upper_ms": math.ceil(max(latencies, default=0) + 1)
+                 if wait_ages and "execution_failed" not in errors else None,
+                 "held_samples": len(held_samples)},
+        "workload": {"queries": len(latencies), "errors": len(errors),
+                     "baseline_workers": sum(event.is_set() for event in baseline),
+                     "max_query_ms": max(latencies, default=0),
+                     "lock_wait_samples": len(waits),
+                     "observed_wait_span_ms": round((waits[-1] - waits[0]) * 1000, 3)
+                     if waits else None},
+    }
+    report["findings"] = findings_for(report, budget)
+    report["status"] = "findings" if report["findings"] else "ok"
+    return report
 
 
 def main():
