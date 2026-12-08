@@ -42,8 +42,8 @@ The workload starts before the migration, which deliberately holds an ACCESS EXC
 
 Snapshots include two synthetic tables, counts, original ID/payload digests, details digest, indexes and constraints. Client probes remain fixed read queries, not real applications. The deliberately injected lock and synthetic workload are not production performance estimates. Arbitrary migrations, arbitrary schema snapshots, write-client compatibility and production connections are out of scope.
 
-Exit 0 means no findings, 1 means findings, 2 means execution failure or invalid arguments. The existing offline check.py remains unchanged. The live JSON contract remains experimental until R08.
+Exit 0 means no findings, 1 means findings, 2 means execution failure or invalid arguments. The legacy entry points remain available; R08 provides the versioned CLI/API and R11 adds strict input validation.
 
 ## Acceptance
 
-The previous R07 CI run passed all three live scenarios and supply-chain checks; its whitespace check failed on an extra blank line in this document. R07B removes that line, pins the image and extends the mandatory acceptance suite. The new head must pass hosted CI before R07 is marked verified. Image security review and broader independent acceptance remain R11/R13 release gates.
+The previous R07 CI run passed all three live scenarios and supply-chain checks; its whitespace check failed on an extra blank line in this document. R07B removes that line, pins the image and extends the mandatory acceptance suite. [R07B hosted tests passed](https://github.com/Parsa-Emami/schema-rehearsal/actions/runs/47993254243). Image security review and broader independent acceptance remain R11/R13 release gates.
