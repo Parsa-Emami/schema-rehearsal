@@ -1,0 +1,106 @@
+{
+  "registry_version": 1,
+  "observed_date_utc": "2026-12-08",
+  "scope": "Open work at R18 implementation; do not infer acceptance from this registry",
+  "items": [
+    {
+      "id": "D01",
+      "priority": "P0",
+      "phase": "R15",
+      "requirement": "Publish and verify signed beta artifacts",
+      "status": "open",
+      "reference": "https://github.com/Parsa-Emami/schema-rehearsal/blob/main/docs/r15-final.md",
+      "closure_evidence": []
+    },
+    {
+      "id": "D02",
+      "priority": "P0",
+      "phase": "R16",
+      "requirement": "Independent stable acceptance and signed stable release",
+      "status": "open",
+      "reference": "https://github.com/Parsa-Emami/schema-rehearsal/blob/main/docs/r16-stable-readiness.md",
+      "closure_evidence": []
+    },
+    {
+      "id": "D03",
+      "priority": "P0",
+      "phase": "R11",
+      "requirement": "Independent runtime provenance and inherited OCI layer review",
+      "status": "open",
+      "reference": "https://github.com/Parsa-Emami/schema-rehearsal/blob/main/docs/r11-security-review.md",
+      "closure_evidence": []
+    },
+    {
+      "id": "D04",
+      "priority": "P1",
+      "phase": "R01–R05",
+      "requirement": "Reproducible product research, reference-tool comparison and architecture acceptance",
+      "status": "open",
+      "reference": "https://github.com/Parsa-Emami/schema-rehearsal/blob/main/ROADMAP.md",
+      "closure_evidence": []
+    },
+    {
+      "id": "D05",
+      "priority": "P1",
+      "phase": "R09/R13",
+      "requirement": "Independent workspace pilot, keyboard/accessibility and clean onboarding",
+      "status": "open",
+      "reference": "https://github.com/Parsa-Emami/schema-rehearsal/issues/15",
+      "closure_evidence": []
+    },
+    {
+      "id": "D06",
+      "priority": "P1",
+      "phase": "R10",
+      "requirement": "Review restricted adapter scope against actual reference-tool behavior",
+      "status": "open",
+      "reference": "https://github.com/Parsa-Emami/schema-rehearsal/blob/main/docs/r10-integrations.md",
+      "closure_evidence": []
+    },
+    {
+      "id": "D07",
+      "priority": "P1",
+      "phase": "R12/R16",
+      "requirement": "Controlled-host live benchmark comparison and longer soak",
+      "status": "open",
+      "reference": "https://github.com/Parsa-Emami/schema-rehearsal/blob/main/docs/r16-stable-readiness.md",
+      "closure_evidence": []
+    },
+    {
+      "id": "D08",
+      "priority": "P1",
+      "phase": "R17",
+      "requirement": "External contributor acceptance and triage event verification",
+      "status": "open",
+      "reference": "https://github.com/Parsa-Emami/schema-rehearsal/pull/16",
+      "closure_evidence": []
+    },
+    {
+      "id": "D09",
+      "priority": "P1",
+      "phase": "R18",
+      "requirement": "Review outstanding pinned Action updates with actual CI and upstream advisories",
+      "status": "open",
+      "reference": "https://github.com/Parsa-Emami/schema-rehearsal/pulls",
+      "closure_evidence": []
+    },
+    {
+      "id": "D10",
+      "priority": "P1",
+      "phase": "R18",
+      "requirement": "Merge maintenance changes and verify first scheduled main run",
+      "status": "open",
+      "reference": "https://github.com/Parsa-Emami/schema-rehearsal/actions",
+      "closure_evidence": []
+    },
+    {
+      "id": "D11",
+      "priority": "P2",
+      "phase": "R18",
+      "requirement": "Review retention, maintainership continuity and supported platform scope",
+      "status": "open",
+      "reference": "https://github.com/Parsa-Emami/schema-rehearsal/blob/main/docs/support-policy.md",
+      "closure_evidence": []
+    }
+  ]
+}
