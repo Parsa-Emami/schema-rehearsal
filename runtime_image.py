@@ -27,8 +27,12 @@ def inspect_runtime(document):
     if not isinstance(document, list) or len(document) != 1:
         raise RuntimeError("runtime inspection failed")
     image = document[0]
-    config = image.get("Config") or {}
+    if not isinstance(image, dict) or not isinstance(image.get("Config"), dict):
+        raise RuntimeError("runtime inspection failed")
+    config = image["Config"]
     labels = config.get("Labels") or {}
+    if not isinstance(labels, dict):
+        raise RuntimeError("runtime inspection failed")
     identity = image.get("Id")
     if (not isinstance(identity, str) or not re.fullmatch(r"sha256:[0-9a-f]{64}", identity)
             or config.get("User") != "70:70"
