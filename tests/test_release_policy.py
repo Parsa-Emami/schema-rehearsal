@@ -53,8 +53,9 @@ class ReleasePolicyTests(unittest.TestCase):
     def test_image_reference_consistency(self):
         ci = (ROOT / ".github/workflows/ci.yml").read_text(encoding="utf-8")
         guide = (ROOT / "docs/r07-rehearsal.md").read_text(encoding="utf-8")
-        self.assertEqual(ci.count(IMAGE), 3)
-        self.assertIn("docker pull " + IMAGE, guide)
+        self.assertIn("scripts/prepare_runtime.py", ci)
+        self.assertIn("--runtime-image-id", ci)
+        self.assertIn("scripts/prepare_runtime.py", guide)
         recipe = (ROOT / "containers/postgres-candidate/Dockerfile").read_text(encoding="utf-8")
         self.assertIn("FROM " + IMAGE, recipe)
         self.assertIn("USER 70:70", recipe)
