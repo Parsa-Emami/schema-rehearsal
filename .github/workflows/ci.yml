@@ -28,7 +28,7 @@ jobs:
       - name: R14 documentation links and executable quickstart
         run: python3 scripts/check_docs.py
       - name: Pull PostgreSQL 16 image for synthetic acceptance
-        run: docker pull postgres@sha256:ce81150802644ddfac1db4da9e63be6f2a3818aa6ee98a7a28838aeea65dc37a
+        run: docker pull postgres@sha256:5f667e716d3899b935aa34bea216fafc64aab6aa26636dae2db76881b526e614
       - name: Run live PostgreSQL acceptance
         env:
           SR_RUN_POSTGRES: '1'
@@ -78,7 +78,7 @@ jobs:
       - name: Scan pinned PostgreSQL image
         uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25
         with:
-          image-ref: postgres@sha256:ce81150802644ddfac1db4da9e63be6f2a3818aa6ee98a7a28838aeea65dc37a
+          image-ref: postgres@sha256:5f667e716d3899b935aa34bea216fafc64aab6aa26636dae2db76881b526e614
           scan-type: image
           scanners: vuln
           format: json
@@ -91,7 +91,7 @@ jobs:
       - name: Generate package-level image SBOM
         uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25
         with:
-          image-ref: postgres@sha256:ce81150802644ddfac1db4da9e63be6f2a3818aa6ee98a7a28838aeea65dc37a
+          image-ref: postgres@sha256:5f667e716d3899b935aa34bea216fafc64aab6aa26636dae2db76881b526e614
           scan-type: image
           format: cyclonedx
           output: image-sbom.cdx.json
