@@ -209,7 +209,7 @@ def rehearse(scenario, budget, rows=100, worker_count=1, hold_ms=2000, lock_budg
         return rehearse_in_sandbox(db, scenario, budget, rows, worker_count, hold_ms, lock_budget)
 
 
-def rehearse_in_sandbox(db, scenario, budget, rows, worker_count, hold_ms, lock_budget):
+def rehearse_in_sandbox(db, scenario, budget, rows, worker_count, hold_ms, lock_budget, *, telemetry=None):
     """Collect one step against an already seeded, isolated synthetic database."""
     validate_parameters(scenario, budget, rows, worker_count, hold_ms, lock_budget)
     migration, new_query, expected_commit = SCENARIOS[scenario]
@@ -253,6 +253,7 @@ def rehearse_in_sandbox(db, scenario, budget, rows, worker_count, hold_ms, lock_
 
     workers = [threading.Thread(target=workload, args=(event,)) for event in baseline]
     workers.append(threading.Thread(target=observe))
+    workload_start = time.monotonic()
     for worker in workers:
         worker.start()
     try:
@@ -270,6 +271,10 @@ def rehearse_in_sandbox(db, scenario, budget, rows, worker_count, hold_ms, lock_
         stop.set()
         for worker in workers:
             worker.join()
+    workload_elapsed = time.monotonic() - workload_start
+    if telemetry is not None:
+        telemetry.update(query_latency_ms=list(latencies), workload_seconds=workload_elapsed,
+                         execution_failures=errors.count("execution_failed"))
     if observer_errors:
         raise RuntimeError("lock sampling failed")
     after = json.loads(db.value(SNAPSHOT))
