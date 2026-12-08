@@ -7,20 +7,18 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from rehearse import Sandbox, SCENARIOS, rehearse_in_sandbox, seed_sql
+from runtime_image import resolve_runtime
 
 
 def probe(image):
     if not re.fullmatch(r"sha256:[0-9a-f]{64}", image):
         raise ValueError("expected immutable local image ID")
 
-    class Candidate(Sandbox):
-        runtime_options = ("--user", "70:70", "--cap-drop", "ALL",
-                           "--tmpfs", "/var/lib/postgresql/data:rw,nosuid,nodev,uid=70,gid=70,mode=0700,size=256m")
-
-    Candidate.image = image
+    if resolve_runtime() != image:
+        raise RuntimeError("prepared runtime mismatch")
     evidence = []
     for scenario in SCENARIOS:
-        with Candidate() as db:
+        with Sandbox() as db:
             db.value(seed_sql(100))
             report = rehearse_in_sandbox(db, scenario, 10000, 100, 1, 2000, 10000)
             expected = "findings" if scenario in ("destructive", "data-change", "rollback") else "ok"
@@ -35,7 +33,7 @@ def probe(image):
                              "lock_wait_samples": report["workload"]["lock_wait_samples"],
                              "findings": report["findings"]})
     return {"experiment_version": 1, "status": "ok", "local_image_id": image,
-            "scope": "unpublished non-root derivative", "scenarios": evidence}
+            "scope": "prepared non-root local runtime", "scenarios": evidence}
 
 
 def main():
