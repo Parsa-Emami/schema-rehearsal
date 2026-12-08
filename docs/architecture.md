@@ -11,3 +11,5 @@ The experimental R07 adapter uses an explicitly acquired PostgreSQL image, a net
 R08 adds a local contract boundary through contracts.py, schema_api.py and schema_rehearsal.py. The bundled request/report schemas define version 1; both legacy entry points remain independent. No network API is introduced.
 
 R09 adds an optional static workspace under docs/workspace, with embedded v1 schemas verified against canonical contracts, local import and request export. It has no network execution endpoint. See [R09](r09-workspace.md) for pilot and security boundaries.
+
+R10 adds migration_adapter.py as a restricted import boundary. It maps supported file contents to internal SQL scenarios and reuses the R07 evidence collector against one disposable database. The R08 report contract remains unchanged; see [R10](r10-integrations.md).
