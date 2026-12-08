@@ -25,3 +25,5 @@ The scanner now explicitly lists OS packages and rejects empty OS inventories. I
 ## Open gates
 
 New digest live and security acceptance, full project SBOM validation results, independent image provenance and scanner evidence review, active branch-rule verification results, main merge and CI, signed release artifacts, external acceptance and actual Pages deployment/public beta remain open. If the replacement still reports HIGH/CRITICAL findings, retain the blocker and investigate patched upstream images. Do not weaken the gate or publish a misleading release.
+
+Follow-up: [R15-CLOSURE-02](r15-closure-02.md) records the failed Alpine scan and constraint test, successful full schema validation, and the separate non-root derivative experiment.
