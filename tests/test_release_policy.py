@@ -1,0 +1,47 @@
+import runpy
+import unittest
+from pathlib import Path
+from rehearse import IMAGE
+
+ROOT = Path(__file__).resolve().parents[1]
+RELEASE = runpy.run_path(str(ROOT / "scripts/release.py"))
+SCAN = runpy.run_path(str(ROOT / "scripts/check_image_scan.py"))
+
+
+class ReleasePolicyTests(unittest.TestCase):
+    def test_release_tags(self):
+        for tag in ("v0.0.0", "v0.1.0-beta.1", "v1.0.0-rc.2", "v1.2.3"):
+            self.assertTrue(RELEASE["valid_tag"](tag))
+        for tag in ("v01.0.0", "v0.1.0-beta.0", "v0.1.0-beta.01", "latest",
+                    "v0.1.0-beta.1/../x", "v0.1.0-rc", "v0.1.0+build"):
+            self.assertFalse(RELEASE["valid_tag"](tag))
+
+    def report(self, severity):
+        return {"ArtifactType": "container_image", "ArtifactName": IMAGE,
+                "Results": [{"Class": "os-pkgs", "Type": "debian",
+                             "Packages": [{"Name": "synthetic", "Version": "1"}],
+                             "Vulnerabilities": [{"VulnerabilityID": "SYNTHETIC-TEST",
+                                                  "PkgName": "synthetic", "InstalledVersion": "1",
+                                                  "Severity": severity}]}]}
+
+    def test_scan_policy(self):
+        for severity in ("HIGH", "CRITICAL"):
+            self.assertEqual(SCAN["assess"](self.report(severity))["status"], "blocked")
+        for severity in ("UNKNOWN", "LOW", "MEDIUM"):
+            self.assertEqual(SCAN["assess"](self.report(severity))["status"],
+                             "no_high_or_critical_reported")
+
+    def test_scan_missing_coverage(self):
+        for change in ({"ArtifactName": "postgres:latest"}, {"Results": []},
+                       {"Results": [{"Class": "lang-pkgs", "Type": "python-pkg"}]}):
+            with self.assertRaises(ValueError):
+                SCAN["assess"](self.report("LOW") | change)
+        with self.assertRaises(ValueError):
+            SCAN["assess"](self.report("not-a-severity"))
+
+    def test_release_workflow_draft_only(self):
+        source = (ROOT / ".github/workflows/release.yml").read_text(encoding="utf-8")
+        self.assertIn("--draft --prerelease", source)
+        self.assertIn("needs: preflight", source)
+        self.assertIn("gh attestation verify", source)
+        self.assertIn("--event push --status success", source)
