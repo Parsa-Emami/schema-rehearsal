@@ -1,0 +1,36 @@
+{
+  "evidence_version": 1,
+  "run": "https://github.com/Parsa-Emami/schema-rehearsal/actions/runs/48003549307",
+  "job": "https://github.com/Parsa-Emami/schema-rehearsal/actions/runs/48003549307/job/147264190034",
+  "pr_head": "e41499e0a1bad5cb4f3d4199bd8923f3954dc259",
+  "checked_at_utc": "2026-12-08T06:36:18.302662+00:00",
+  "image": "postgres@sha256:ce81150802644ddfac1db4da9e63be6f2a3818aa6ee98a7a28838aeea65dc37a",
+  "scan_report_sha256": "7a2dc0375b79e14b21c3e1874b03ebc69636be37611260fb3ad4047ce0bef475",
+  "counts": {
+    "CRITICAL": 2,
+    "HIGH": 98,
+    "MEDIUM": 166,
+    "LOW": 176,
+    "UNKNOWN": 16
+  },
+  "critical": [
+    {
+      "id": "CVE-2025-68121",
+      "package": "stdlib",
+      "installed": "v1.24.6"
+    },
+    {
+      "id": "CVE-2026-6653",
+      "package": "libxml2",
+      "installed": "2.12.7+dfsg+really2.9.14-2.1+deb13u3"
+    }
+  ],
+  "status": "blocked",
+  "interpretation": "Counts are unique scanner finding tuples, not unique CVEs. Exact raw scan evidence is in the run artifact. No claim of exploitability.",
+  "replacement_candidate": {
+    "image": "postgres@sha256:5f667e716d3899b935aa34bea216fafc64aab6aa26636dae2db76881b526e614",
+    "source": "https://hub.docker.com/layers/library/postgres/16-alpine/",
+    "observed": "2026-12-08",
+    "status": "pending_scan_and_live_acceptance"
+  }
+}
