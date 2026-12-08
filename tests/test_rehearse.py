@@ -2,11 +2,12 @@ import json
 import os
 import subprocess
 import sys
+import tempfile
 import unittest
 from pathlib import Path
 from unittest.mock import patch
 
-from rehearse import Sandbox, findings_for
+from rehearse import IMAGE, Sandbox, findings_for, load_fixture
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -73,6 +74,12 @@ class PostgreSQLAcceptanceTests(unittest.TestCase):
                               capture_output=True, text=True, timeout=150)
         self.assertEqual(proc.returncode, expected_exit, proc.stdout + proc.stderr)
         report = json.loads(proc.stdout)
+        self.assertEqual(report["image"], IMAGE)
+        lock = report["lock"]
+        self.assertIsNotNone(lock["hold_lower_ms"])
+        self.assertIsNotNone(lock["wait_lower_ms"])
+        self.assertLessEqual(lock["hold_lower_ms"], lock["hold_upper_ms"])
+        self.assertLessEqual(lock["wait_lower_ms"], lock["wait_upper_ms"])
         self.assertGreater(report["workload"]["queries"], 0)
         self.assertGreater(report["workload"]["lock_wait_samples"], 0)
         self.assertEqual(report["before"]["row_count"], 100)
@@ -98,3 +105,68 @@ class PostgreSQLAcceptanceTests(unittest.TestCase):
         self.assertEqual(report["before"], report["after"])
         self.assertTrue(report["clients"]["old"])
         self.assertFalse(report["clients"]["new"])
+
+    def test_index(self):
+        report = self.scenario("index", 0)
+        self.assertTrue(any("items_payload_idx" in i for i in report["after"]["indexes"]))
+        self.assertEqual(report["before"]["details_digest"], report["after"]["details_digest"])
+
+    def test_foreign_key(self):
+        report = self.scenario("foreign-key", 0)
+        self.assertTrue(any("details_item_fk:" in c for c in report["after"]["constraints"]))
+
+    def test_constraint(self):
+        report = self.scenario("constraint", 0)
+        self.assertTrue(any("payload_nonempty:" in c for c in report["after"]["constraints"]))
+
+    def test_data_change(self):
+        report = self.scenario("data-change", 1)
+        self.assertIn({"code": "data_preservation_changed", "field": "details_digest"},
+                      report["findings"])
+
+    def test_configured_concurrency_and_lock_budget(self):
+        with tempfile.TemporaryDirectory() as directory:
+            fixture = Path(directory) / "fixture.json"
+            fixture.write_text(json.dumps({"scenario": "additive", "rows": 250,
+                                          "workers": 3, "hold_ms": 2000,
+                                          "query_budget_ms": 10000, "lock_budget_ms": 0}))
+            proc = subprocess.run([sys.executable, str(ROOT / "rehearse.py"),
+                                   "--fixture", str(fixture)], capture_output=True,
+                                  text=True, timeout=150)
+        self.assertEqual(proc.returncode, 1, proc.stdout + proc.stderr)
+        report = json.loads(proc.stdout)
+        self.assertEqual(report["before"]["row_count"], 250)
+        self.assertEqual(report["after"]["details_count"], 250)
+        self.assertEqual(report["fixture"]["workers"], 3)
+        self.assertIn("lock_hold_budget_exceeded", {f["code"] for f in report["findings"]})
+
+
+class FixtureTests(unittest.TestCase):
+    def test_valid_and_invalid_fixtures(self):
+        data = {"scenario": "additive", "rows": 250, "workers": 3,
+                "hold_ms": 2000, "query_budget_ms": 10000, "lock_budget_ms": 5000}
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory) / "fixture.json"
+            path.write_text(json.dumps(data))
+            self.assertEqual(load_fixture(path), data)
+            for changes in ({"rows": True}, {"rows": 10001}, {"workers": 0},
+                            {"hold_ms": 3001}, {"scenario": "DROP TABLE"},
+                            {"sql": "SELECT 1"}, {"lock_budget_ms": -1}):
+                with self.subTest(changes=changes):
+                    path.write_text(json.dumps(data | changes))
+                    with self.assertRaises(ValueError):
+                        load_fixture(path)
+            for raw in ('{"rows":1,"rows":2}', "[]", " " * 8193):
+                path.write_text(raw)
+                with self.assertRaises(ValueError):
+                    load_fixture(path)
+
+    def test_invalid_fixture_does_not_start_docker(self):
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory) / "invalid.json"
+            path.write_text('{"scenario":"unsupported"}')
+            proc = subprocess.run([sys.executable, str(ROOT / "rehearse.py"),
+                                   "--fixture", str(path)], capture_output=True,
+                                  text=True, timeout=5)
+        self.assertEqual(proc.returncode, 2)
+        self.assertEqual(json.loads(proc.stdout)["status"], "execution_error")
