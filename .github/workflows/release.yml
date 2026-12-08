@@ -2,34 +2,56 @@ name: Draft beta release
 on:
   push:
     tags: ['v*-beta.*', 'v*-rc.*']
+  workflow_dispatch:
+    inputs:
+      version:
+        description: 'Beta or RC version (e.g. v0.1.0-beta.1)'
+        required: true
+        type: string
+      expected_commit:
+        description: 'Exact current main commit with successful push CI (40 hex characters)'
+        required: true
+        type: string
 permissions:
   contents: read
 concurrency:
-  group: release-${{ github.ref }}
+  group: beta-release-${{ inputs.version || github.ref_name }}
   cancel-in-progress: false
 jobs:
   preflight:
-    if: github.event.repository.private == false
+    if: github.event.repository.private == false && (github.event_name == 'push' || github.ref == 'refs/heads/main')
     runs-on: ubuntu-24.04
     timeout-minutes: 15
     permissions:
       contents: read
       actions: read
+    outputs:
+      version: ${{ steps.gate.outputs.version }}
+      source: ${{ steps.gate.outputs.source }}
     steps:
       - uses: actions/checkout@93cb6efe18208431cddfb8368fd83d5badbf9bfd
         with:
           fetch-depth: 0
           persist-credentials: false
       - name: Require current main and successful main CI
+        id: gate
         env:
           GH_TOKEN: ${{ github.token }}
-          RELEASE_TAG: ${{ github.ref_name }}
+          RELEASE_TAG: ${{ inputs.version || github.ref_name }}
+          EXPECTED_COMMIT: ${{ inputs.expected_commit }}
         run: |
           [[ "$RELEASE_TAG" =~ ^v(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)-(beta|rc)\.[1-9][0-9]*$ ]]
           sha=$(git rev-parse HEAD)
           test "$sha" = "$(git rev-parse refs/remotes/origin/main)"
+          test "$sha" = "$(gh api "repos/$GITHUB_REPOSITORY/branches/main" --jq .commit.sha)"
+          if [[ "$GITHUB_EVENT_NAME" == workflow_dispatch ]]; then
+            [[ "$EXPECTED_COMMIT" =~ ^[0-9a-f]{40}$ ]]
+            test "$sha" = "$EXPECTED_COMMIT"
+            test -z "$(git tag --list "$RELEASE_TAG")"
+          fi
           gh run list --workflow ci.yml --branch main --commit "$sha" --event push --status success --limit 10 --json headSha,conclusion,databaseId > /tmp/sr-main-ci.json
           jq -e --arg sha "$sha" 'any(.[]; .headSha == $sha and .conclusion == "success")' /tmp/sr-main-ci.json
+          printf 'version=%s\nsource=%s\n' "$RELEASE_TAG" "$sha" >> "$GITHUB_OUTPUT"
       - name: Confirm active branch protection rules
         env:
           GH_TOKEN: ${{ github.token }}
@@ -39,7 +61,7 @@ jobs:
           jq -e '[.[] | select(.type == "required_status_checks") | .parameters.required_status_checks[]?.context] as $checks | ["Local tests","Dependency and secret checks"] | all(. as $check | $checks | index($check) != null)' /tmp/sr-main-rules.json
       - name: Recheck source and package
         env:
-          RELEASE_TAG: ${{ github.ref_name }}
+          RELEASE_TAG: ${{ inputs.version || github.ref_name }}
         run: |
           python3 -m unittest discover -s tests -v
           python3 scripts/check_dependencies.py
@@ -63,10 +85,12 @@ jobs:
       - name: Build and verify archive and SBOM
         id: build
         env:
-          RELEASE_TAG: ${{ github.ref_name }}
+          RELEASE_TAG: ${{ needs.preflight.outputs.version }}
+          SOURCE_SHA: ${{ needs.preflight.outputs.source }}
         run: |
+          test "$(git rev-parse HEAD)" = "$SOURCE_SHA"
           python3 scripts/release.py "$RELEASE_TAG"
-          python3 scripts/verify_release.py dist --tag "$RELEASE_TAG" --commit "$(git rev-parse HEAD)"
+          python3 scripts/verify_release.py dist --tag "$RELEASE_TAG" --commit "$SOURCE_SHA"
           (cd dist && sha256sum -c SHA256SUMS)
       - name: Attest build provenance
         uses: actions/attest@59d89421af93a897026c735860bf21b6eb4f7b26
@@ -81,12 +105,18 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
           ARCHIVE: ${{ steps.build.outputs.archive }}
+          SOURCE_SHA: ${{ needs.preflight.outputs.source }}
         run: |
-          gh attestation verify "$ARCHIVE" --repo "$GITHUB_REPOSITORY"
-          gh attestation verify "$ARCHIVE" --repo "$GITHUB_REPOSITORY" --predicate-type https://cyclonedx.org/bom
+          gh attestation verify "$ARCHIVE" --repo "$GITHUB_REPOSITORY" --signer-workflow "$GITHUB_REPOSITORY/.github/workflows/release.yml" --source-digest "$SOURCE_SHA" --deny-self-hosted-runners
+          gh attestation verify "$ARCHIVE" --repo "$GITHUB_REPOSITORY" --signer-workflow "$GITHUB_REPOSITORY/.github/workflows/release.yml" --source-digest "$SOURCE_SHA" --deny-self-hosted-runners --predicate-type https://cyclonedx.org/bom
       - name: Create draft prerelease only
         env:
           GH_TOKEN: ${{ github.token }}
-          RELEASE_TAG: ${{ github.ref_name }}
+          RELEASE_TAG: ${{ needs.preflight.outputs.version }}
+          SOURCE_SHA: ${{ needs.preflight.outputs.source }}
         run: |
+          test "$SOURCE_SHA" = "$(gh api "repos/$GITHUB_REPOSITORY/branches/main" --jq .commit.sha)"
+          if [[ "$GITHUB_EVENT_NAME" == workflow_dispatch ]]; then
+            gh api --method POST "repos/$GITHUB_REPOSITORY/git/refs" -f ref="refs/tags/$RELEASE_TAG" -f sha="$SOURCE_SHA"
+          fi
           gh release create "$RELEASE_TAG" --verify-tag --draft --prerelease --notes-file docs/beta-release-notes.md --title "$RELEASE_TAG" dist/*.tar.gz dist/SHA256SUMS dist/sbom.cdx.json
