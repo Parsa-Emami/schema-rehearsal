@@ -134,6 +134,7 @@ class Sandbox:
         result = self._query("CREATE ROLE sr_owner LOGIN NOSUPERUSER NOCREATEDB NOCREATEROLE NOREPLICATION; "
                              "CREATE ROLE sr_reader LOGIN NOSUPERUSER NOCREATEDB NOCREATEROLE NOREPLICATION; "
                              "REVOKE CREATE ON SCHEMA public FROM PUBLIC; "
+                             "REVOKE TEMPORARY ON DATABASE postgres FROM PUBLIC; "
                              "GRANT USAGE, CREATE ON SCHEMA public TO sr_owner; "
                              "GRANT USAGE ON SCHEMA public TO sr_reader; "
                              "GRANT pg_read_all_stats TO sr_owner; "
