@@ -15,3 +15,5 @@ Run with synthetic data and ordinary user permissions. The prototype assumes the
 
 The experimental R07 runner accepts only fixed synthetic scenarios, not arbitrary SQL or production connections. It uses a trusted local Docker daemon and image, no published ports or host mounts, disabled container networking, bounded processes and cleanup. Docker privilege, image provenance and vulnerability review and abrupt process termination remain risks; see [R07 limitations](r07-rehearsal.md).
 R07B rejects unknown, duplicate, oversized and out-of-range fixture fields; fixtures select fixed scenarios and bounded integer parameters only. The PostgreSQL image is digest-pinned. Independent image vulnerability and signature review remain release gates.
+
+R08 bounds file reads, rejects duplicate keys and invalid request structures before execution, validates reports and suppresses raw exception details. Evidence export refuses existing destinations and publishes through a same-directory hard link; use a trusted output directory and inspect offline identifiers before sharing. The local Python API is not a network trust boundary.
