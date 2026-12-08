@@ -1,12 +1,46 @@
-name: Draft release
+name: Draft beta release
 on:
   push:
-    tags: ['v*']
+    tags: ['v*-beta.*', 'v*-rc.*']
 permissions:
   contents: read
+concurrency:
+  group: release-${{ github.ref }}
+  cancel-in-progress: false
 jobs:
-  release:
+  preflight:
     if: github.event.repository.private == false
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    permissions:
+      contents: read
+      actions: read
+    steps:
+      - uses: actions/checkout@93cb6efe18208431cddfb8368fd83d5badbf9bfd
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Require current main and successful main CI
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RELEASE_TAG: ${{ github.ref_name }}
+        run: |
+          [[ "$RELEASE_TAG" =~ ^v(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)-(beta|rc)\.[1-9][0-9]*$ ]]
+          sha=$(git rev-parse HEAD)
+          test "$sha" = "$(git rev-parse refs/remotes/origin/main)"
+          gh run list --workflow ci.yml --branch main --commit "$sha" --event push --status success --limit 10 --json headSha,conclusion,databaseId > /tmp/sr-main-ci.json
+          jq -e --arg sha "$sha" 'any(.[]; .headSha == $sha and .conclusion == "success")' /tmp/sr-main-ci.json
+      - name: Recheck source and package
+        env:
+          RELEASE_TAG: ${{ github.ref_name }}
+        run: |
+          python3 -m unittest discover -s tests -v
+          python3 scripts/check_dependencies.py
+          python3 scripts/check_docs.py
+          python3 scripts/release.py "$RELEASE_TAG"
+          python3 scripts/verify_release.py dist --tag "$RELEASE_TAG" --commit "$(git rev-parse HEAD)"
+  release:
+    needs: preflight
     runs-on: ubuntu-24.04
     timeout-minutes: 15
     permissions:
@@ -18,16 +52,14 @@ jobs:
         with:
           fetch-depth: 0
           persist-credentials: false
-      - name: Verify release source
-        run: |
-          git merge-base --is-ancestor HEAD refs/remotes/origin/main
-          python3 -m unittest discover -s tests -v
-          python3 scripts/check_dependencies.py
-      - name: Build archive and SBOM
+      - name: Build and verify archive and SBOM
         id: build
         env:
           RELEASE_TAG: ${{ github.ref_name }}
-        run: python3 scripts/release.py "$RELEASE_TAG"
+        run: |
+          python3 scripts/release.py "$RELEASE_TAG"
+          python3 scripts/verify_release.py dist --tag "$RELEASE_TAG" --commit "$(git rev-parse HEAD)"
+          (cd dist && sha256sum -c SHA256SUMS)
       - name: Attest build provenance
         uses: actions/attest@59d89421af93a897026c735860bf21b6eb4f7b26
         with:
@@ -37,8 +69,16 @@ jobs:
         with:
           subject-path: ${{ steps.build.outputs.archive }}
           sbom-path: dist/sbom.cdx.json
-      - name: Create draft release
+      - name: Verify signed attestations
+        env:
+          GH_TOKEN: ${{ github.token }}
+          ARCHIVE: ${{ steps.build.outputs.archive }}
+        run: |
+          gh attestation verify "$ARCHIVE" --repo "$GITHUB_REPOSITORY"
+          gh attestation verify "$ARCHIVE" --repo "$GITHUB_REPOSITORY" --predicate-type https://cyclonedx.org/bom
+      - name: Create draft prerelease only
         env:
           GH_TOKEN: ${{ github.token }}
           RELEASE_TAG: ${{ github.ref_name }}
-        run: gh release create "$RELEASE_TAG" --verify-tag --draft --generate-notes --title "$RELEASE_TAG" dist/*.tar.gz dist/SHA256SUMS dist/sbom.cdx.json
+        run: |
+          gh release create "$RELEASE_TAG" --verify-tag --draft --prerelease --notes-file docs/beta-release-notes.md --title "$RELEASE_TAG" dist/*.tar.gz dist/SHA256SUMS dist/sbom.cdx.json
