@@ -1,13 +1,52 @@
-# CLI contract
+# CLI and local API — contract v1
 
-Run `python3 check.py <fixture.json>` from the repository or pass the absolute path to `check.py`. Inputs are UTF-8 JSON objects up to 2 MiB. The [passing fixture](../examples/pass.json) and [finding fixture](../examples/finding.json) define the current project inputs. This is a pre-1.0 interface.
+Use Python 3.11 or newer from a clean checkout. The runtime needs no third-party Python dependencies.
 
-| Exit | JSON status | Meaning |
+## Unified CLI
+
+```sh
+python3 schema_rehearsal.py --version
+python3 schema_rehearsal.py upgrade examples/pass.json --mode check --output request.json
+python3 schema_rehearsal.py validate request.json
+python3 schema_rehearsal.py run request.json --output evidence.json
+python3 schema_rehearsal.py schema request
+python3 schema_rehearsal.py schema report
+```
+
+For a live rehearsal, acquire the pinned image from [R07](r07-rehearsal.md), then:
+
+```sh
+python3 schema_rehearsal.py upgrade examples/rehearsal.json --mode rehearse --output live.json
+python3 schema_rehearsal.py run live.json --output live-evidence.json
+```
+
+The request envelope contains exactly schema_version (integer 1), mode (check or rehearse), and input (the relevant fixture). The [request schema](../schemas/request-v1.json) and [report schema](../schemas/report-v1.json) are JSON Schema Draft 2020-12 documents. The standard-library runtime enforces the subset of keywords actually used by these bundled schemas, with strict Python integer types (JSON decimal forms such as 1.0 are rejected for integer fields). It is not a general-purpose JSON Schema validator. Files are bounded to 2 MiB, duplicate keys and non-finite JSON constants are rejected, and the normalized live request is limited to 8192 UTF-8 bytes.
+
+Run reports have schema_version, mode, status, findings, evidence and error fields. Offline evidence includes supplied lock timings, not independent measurements. Live evidence includes R07 snapshots, migration outcome, image, compatibility and lock bounds. Errors have no evidence and no raw exceptions or paths. Do not treat offline evidence as proof of provenance.
+
+| Exit | Run status | Meaning |
 | --- | --- | --- |
-| 0 | ok | No findings |
-| 1 | findings | One or more observations need review |
-| 2 | invalid_input | Input could not be evaluated |
+| 0 | ok | Evaluation completed without findings |
+| 1 | findings | Evaluation completed with findings |
+| 2 | error | Invalid request, execution or export failure |
 
-The output contains a `findings` array. The negative fixture demonstrates `lock_budget_exceeded`.
+Error codes: invalid_arguments, input_io, input_too_large, duplicate_key, invalid_json, unsupported_version, invalid_request, execution_failed, export_failed, internal_error. Invalid requests cannot start Docker. Help/version are human-readable; schema/validate/upgrade have command-specific successful JSON rather than report envelopes. The run command always emits the report on stdout, including when findings exist. Output files use an atomic no-overwrite hard link in the destination directory; use a local filesystem supporting hard links and choose a fresh destination. No parent directories are created. Export failure returns exit 2 and an error report. Inspect evidence before sharing: offline findings may contain supplied schema identifiers.
 
-Run `python3 scripts/benchmark.py` for 100 measured evaluator invocations against the checked-in negative fixture after one warm-up. Results are machine-specific. See R12 before comparing performance across systems.
+## In-process Python API
+
+```python
+from contracts import read_document, upgrade_legacy
+from schema_api import run_request, exit_code
+
+request = upgrade_legacy(read_document("examples/pass.json"), "check")
+report = run_request(request)
+assert exit_code(report) == 0
+```
+
+The API is synchronous and local. No HTTP server, credentials or external service are introduced. Callers must supply JSON-compatible values and manage their own process timeout and file destinations.
+
+## Compatibility and upgrades
+
+The original check.py and rehearse.py commands and unversioned fixtures remain available with their original output shapes. The upgrade command wraps a legacy fixture after strict v1 validation; it rejects already-versioned or invalid data rather than silently rewriting it. Some formerly permissive offline inputs are rejected by v1 (e.g. duplicate columns or invalid identifier types). Future incompatible contract changes require a new version and explicit migration; version 1 here is the contract version, not a stable product release.
+
+Run python3 scripts/benchmark.py for the existing offline microbenchmark; see R12 for representative measurements.
