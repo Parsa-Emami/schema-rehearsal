@@ -30,6 +30,13 @@ jobs:
           test "$sha" = "$(git rev-parse refs/remotes/origin/main)"
           gh run list --workflow ci.yml --branch main --commit "$sha" --event push --status success --limit 10 --json headSha,conclusion,databaseId > /tmp/sr-main-ci.json
           jq -e --arg sha "$sha" 'any(.[]; .headSha == $sha and .conclusion == "success")' /tmp/sr-main-ci.json
+      - name: Confirm active branch protection rules
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh api "repos/$GITHUB_REPOSITORY/rules/branches/main" > /tmp/sr-main-rules.json
+          jq -e 'map(.type) as $types | ["deletion","non_fast_forward","pull_request","required_status_checks"] | all(. as $rule | $types | index($rule) != null)' /tmp/sr-main-rules.json
+          jq -e '[.[] | select(.type == "required_status_checks") | .parameters.required_status_checks[]?.context] as $checks | ["Local tests","Dependency and secret checks"] | all(. as $check | $checks | index($check) != null)' /tmp/sr-main-rules.json
       - name: Recheck source and package
         env:
           RELEASE_TAG: ${{ github.ref_name }}
