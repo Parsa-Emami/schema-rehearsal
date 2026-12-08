@@ -22,8 +22,8 @@ def assess(document, expected_image=IMAGE, image_id=None):
                                  or document.get("Metadata", {}).get("ImageID") != image_id):
         raise ValueError("local image identity mismatch")
     results = document.get("Results")
-    if not isinstance(results, list) or not results:
-        raise ValueError("missing image scan results")
+    if not isinstance(results, list) or not results or any(not isinstance(item, dict) for item in results):
+        raise ValueError("missing or malformed image scan results")
     if not any(item.get("Class") == "os-pkgs" and item.get("Type")
                and isinstance(item.get("Packages"), list) and item["Packages"] for item in results):
         raise ValueError("missing OS package coverage")
@@ -31,14 +31,20 @@ def assess(document, expected_image=IMAGE, image_id=None):
     targets = {}
     for item in results:
         target = item.get("Target")
-        vulnerabilities = item.get("Vulnerabilities") or []
+        vulnerabilities = item.get("Vulnerabilities")
+        if vulnerabilities is None:
+            vulnerabilities = []  # Trivy can omit or null an empty result.
         if not isinstance(vulnerabilities, list):
             raise ValueError("invalid scan findings")
         for finding in vulnerabilities:
+            if not isinstance(finding, dict):
+                raise ValueError("malformed vulnerability")
             severity = finding["Severity"]
             if severity not in ("UNKNOWN", "LOW", "MEDIUM", "HIGH", "CRITICAL"):
                 raise ValueError("invalid severity")
             key = (finding["VulnerabilityID"], finding["PkgName"], finding["InstalledVersion"], severity)
+            if any(not isinstance(value, str) or not value.strip() for value in key):
+                raise ValueError("malformed vulnerability identity")
             findings[key] = {"id": key[0], "package": key[1], "installed": key[2], "severity": key[3]}
             if severity in ("HIGH", "CRITICAL") and isinstance(target, str):
                 targets.setdefault(key, set()).add(target[:512])
