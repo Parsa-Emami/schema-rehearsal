@@ -8,3 +8,4 @@
 - Add experimental isolated PostgreSQL rehearsals with synthetic concurrency, snapshots, compatibility probes and rollback tests (R07 acceptance pending).
 - Expand R07 with bounded fixtures, multi-table data evidence, index and constraint snapshots, lock bounds, concurrent-worker acceptance and a digest-pinned PostgreSQL image.
 - Add contract v1 JSON Schemas, unified CLI, local Python API, explicit legacy upgrades and no-overwrite evidence export.
+- Add an experimental static evidence workspace with local report import, contract validation, visualization and request configuration (R09 pilot pending).
