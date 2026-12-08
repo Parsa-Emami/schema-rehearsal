@@ -39,7 +39,7 @@ def distribution(samples):
             "mean": statistics.fmean(values)}
 
 
-def machine():
+def machine(mode):
     cpu_model = None
     try:
         for line in Path("/proc/cpuinfo").read_text(encoding="utf-8").splitlines():
@@ -48,9 +48,22 @@ def machine():
                 break
     except OSError:
         pass
+    memory = None
+    try:
+        memory = int(next(line.split()[1] for line in Path("/proc/meminfo").read_text().splitlines()
+                          if line.startswith("MemTotal:"))) * 1024
+    except (OSError, ValueError, StopIteration):
+        pass
+    docker = None
+    if mode in ("live", "all"):
+        try:
+            docker = subprocess.run(["docker", "version", "--format", "{{.Server.Version}}"],
+                                    capture_output=True, text=True, timeout=5, check=True).stdout.strip()
+        except (OSError, subprocess.SubprocessError):
+            pass
     return {"os": platform.system(), "release": platform.release(), "arch": platform.machine(),
             "python": platform.python_version(), "cpu_model": cpu_model,
-            "logical_cpus": os.cpu_count()}
+            "logical_cpus": os.cpu_count(), "memory_bytes": memory, "docker_server": docker}
 
 
 def revision():
@@ -191,7 +204,7 @@ def collect(mode, iterations, repetitions, smoke):
         live = LIVE_CASES[:1] if smoke else LIVE_CASES
         cases.extend(live_case(s, r, w, repetitions) for s, r, w in live)
     return {"benchmark_version": VERSION, "mode": mode, "smoke": smoke,
-            "machine": machine(), "source": revision(), "cases": cases}
+            "machine": machine(mode), "source": revision(), "cases": cases}
 
 
 def regression_metrics(case):
@@ -209,6 +222,9 @@ def compare(baseline, current, percent):
             or baseline["smoke"] is not False or current["smoke"] is not False
             or baseline["mode"] != current["mode"] or baseline["machine"] != current["machine"]):
         raise ContractError("incomparable_benchmark")
+    for document in (baseline, current):
+        if document.get("source", {}).get("dirty") is not False or not document["source"].get("commit"):
+            raise ContractError("incomparable_benchmark")
     old, new = baseline["cases"], current["cases"]
     if not old or len(old) != len(new) or len({c["id"] for c in old}) != len(old):
         raise ContractError("incomparable_benchmark")
