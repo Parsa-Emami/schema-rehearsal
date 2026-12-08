@@ -8,6 +8,8 @@ import threading
 import time
 import uuid
 
+from contracts import read_document
+
 IMAGE = "postgres@sha256:ce81150802644ddfac1db4da9e63be6f2a3818aa6ee98a7a28838aeea65dc37a"
 SCENARIOS = {
     "additive": ("ALTER TABLE items ADD COLUMN note text;", "SELECT note FROM items LIMIT 1;", True),
@@ -21,6 +23,8 @@ SCENARIOS = {
 OLD_CLIENT = "SELECT id, payload FROM items LIMIT 1;"
 def seed_sql(rows):
     # Only a bounded, validated integer is interpolated; no user SQL is accepted.
+    if type(rows) is not int or not 1 <= rows <= 10000:
+        raise ValueError("invalid row count")
     return ("CREATE TABLE items (id integer PRIMARY KEY, payload text NOT NULL); "
             f"INSERT INTO items SELECT n, 'synthetic-' || n FROM generate_series(1, {rows}) AS n; "
             "CREATE TABLE item_details (item_id integer PRIMARY KEY, label text NOT NULL); "
@@ -37,11 +41,7 @@ def unique_fields(pairs):
 
 
 def load_fixture(path):
-    with Path(path).open("rb") as source:
-        raw = source.read(8193)
-    if len(raw) > 8192:
-        raise ValueError("fixture too large")
-    data = json.loads(raw.decode("utf-8"), object_pairs_hook=unique_fields)
+    data = read_document(path, limit=8192)
     if type(data) is not dict or set(data) != {"scenario", "rows", "workers", "hold_ms", "query_budget_ms", "lock_budget_ms"}:
         raise ValueError("unexpected fixture fields")
     if type(data["scenario"]) is not str or data["scenario"] not in SCENARIOS:
@@ -97,7 +97,9 @@ class Sandbox:
         try:
             result = run(["docker", "run", "--pull=never", "--detach", "--rm",
                           "--name", self.name, "--network", "none",
-                          "--memory", "512m", "--cpus", "1", "--pids-limit", "128",
+                          "--memory", "512m", "--memory-swap", "512m", "--cpus", "1",
+                          "--pids-limit", "128", "--security-opt", "no-new-privileges",
+                          "--cap-drop", "NET_RAW", "--log-driver", "none",
                           "--env", "POSTGRES_HOST_AUTH_METHOD=trust", IMAGE], timeout=30)
             if result.returncode:
                 raise RuntimeError("sandbox startup failed; pull the documented image first")
@@ -107,6 +109,7 @@ class Sandbox:
                 ready = run(["docker", "exec", self.name, "pg_isready", "-h", "127.0.0.1",
                              "-U", "postgres"], timeout=5)
                 if ready.returncode == 0:
+                    self.initialize_roles()
                     return self
                 time.sleep(0.2)
             raise RuntimeError("sandbox readiness timeout")
@@ -127,11 +130,27 @@ class Sandbox:
             finally:
                 self.created = False
 
+    def initialize_roles(self):
+        result = self._query("CREATE ROLE sr_owner LOGIN NOSUPERUSER NOCREATEDB NOCREATEROLE NOREPLICATION; "
+                             "CREATE ROLE sr_reader LOGIN NOSUPERUSER NOCREATEDB NOCREATEROLE NOREPLICATION; "
+                             "REVOKE CREATE ON SCHEMA public FROM PUBLIC; "
+                             "GRANT USAGE, CREATE ON SCHEMA public TO sr_owner; "
+                             "GRANT USAGE ON SCHEMA public TO sr_reader; "
+                             "GRANT pg_read_all_stats TO sr_owner; "
+                             "ALTER DEFAULT PRIVILEGES FOR ROLE sr_owner IN SCHEMA public GRANT SELECT ON TABLES TO sr_reader;",
+                             "sr-bootstrap", "postgres")
+        if result.returncode:
+            raise RuntimeError("sandbox role initialization failed")
+
     def query(self, sql, application="sr-control"):
+        role = "sr_reader" if application in ("sr-workload", "sr-client") else "sr_owner"
+        return self._query(sql, application, role)
+
+    def _query(self, sql, application, role):
         return run(["docker", "exec", "-i", "-e", "PGAPPNAME=" + application,
                     "-e", "PGOPTIONS=-c statement_timeout=10000 -c lock_timeout=5000",
                     self.name, "psql", "-X", "-qAt", "-v", "ON_ERROR_STOP=1",
-                    "-v", "VERBOSITY=verbose", "-U", "postgres", "-d", "postgres"], sql)
+                    "-v", "VERBOSITY=verbose", "-U", role, "-d", "postgres"], sql)
 
     def value(self, sql):
         result = self.query(sql)
@@ -161,7 +180,9 @@ def findings_for(report, budget):
         findings.append({"code": "lock_contention_not_observed"})
     lock = report.get("lock")
     if lock is not None:
-        if any(lock[key] is None for key in ("hold_lower_ms", "wait_lower_ms", "wait_upper_ms")):
+        if (any(lock[key] is None for key in ("hold_lower_ms", "wait_lower_ms", "wait_upper_ms"))
+                or lock["hold_lower_ms"] > lock["hold_upper_ms"]
+                or lock["wait_lower_ms"] > lock["wait_upper_ms"]):
             findings.append({"code": "lock_measurement_incomplete"})
         elif lock["hold_lower_ms"] > lock["budget_ms"]:
             findings.append({"code": "lock_hold_budget_exceeded"})
@@ -170,7 +191,18 @@ def findings_for(report, budget):
     return findings
 
 
+def validate_parameters(scenario, budget, rows, worker_count, hold_ms, lock_budget):
+    if type(scenario) is not str or scenario not in SCENARIOS:
+        raise ValueError("unknown scenario")
+    for value, low, high in ((budget, 0, 60000), (rows, 1, 10000),
+                             (worker_count, 1, 4), (hold_ms, 500, 3000),
+                             (lock_budget, 0, 60000)):
+        if type(value) is not int or not low <= value <= high:
+            raise ValueError("invalid rehearsal parameter")
+
+
 def rehearse(scenario, budget, rows=100, worker_count=1, hold_ms=2000, lock_budget=10000):
+    validate_parameters(scenario, budget, rows, worker_count, hold_ms, lock_budget)
     with Sandbox() as db:
         db.value(seed_sql(rows))
         return rehearse_in_sandbox(db, scenario, budget, rows, worker_count, hold_ms, lock_budget)
@@ -178,6 +210,7 @@ def rehearse(scenario, budget, rows=100, worker_count=1, hold_ms=2000, lock_budg
 
 def rehearse_in_sandbox(db, scenario, budget, rows, worker_count, hold_ms, lock_budget):
     """Collect one step against an already seeded, isolated synthetic database."""
+    validate_parameters(scenario, budget, rows, worker_count, hold_ms, lock_budget)
     migration, new_query, expected_commit = SCENARIOS[scenario]
     before = json.loads(db.value(SNAPSHOT))
     version = db.value("SHOW server_version;")
@@ -254,8 +287,8 @@ def rehearse_in_sandbox(db, scenario, budget, rows, worker_count, hold_ms, lock_
         "migration": {"outcome": "committed" if committed else "rolled_back",
                       "elapsed_ms": elapsed, "exit_code": result.returncode,
                       "expected_error_sqlstate": None if committed else "22012"},
-        "clients": {"old": db.query(OLD_CLIENT).returncode == 0,
-                    "new": db.query(new_query).returncode == 0},
+        "clients": {"old": db.query(OLD_CLIENT, "sr-client").returncode == 0,
+                    "new": db.query(new_query, "sr-client").returncode == 0},
         "lock": {"budget_ms": lock_budget,
                  "hold_lower_ms": math.floor(max(0, (held_samples[-1][0] - held_samples[0][1]) * 1000))
                  if held_samples else None,
