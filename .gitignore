@@ -4,3 +4,11 @@ __pycache__/
 .env.*
 !.env.example
 dist/
+/runtime-build.txt
+/runtime-build.json
+/runtime-scan.json
+/runtime-sbom.cdx.json
+/runtime-scanner.txt
+/runtime-checksums.txt
+/runtime-summary.json
+/runtime-probe.json
