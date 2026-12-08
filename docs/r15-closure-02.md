@@ -15,3 +15,5 @@ The legacy live CLI retains its JSON error shape and exit 2; fixed internal fail
 ## Promotion and remaining gates
 
 Require the candidate's actual scanner and scenario results, investigate any remaining vulnerabilities, review final filesystem/layer provenance and image inventory, and independently review the derivative build. A successful experiment alone cannot unblock release: the runtime would need an immutable published image digest (or a separately reviewed local-build distribution contract), matching report contracts and SBOM, and new full acceptance and security evidence for that exact runtime. Active branch rules, main CI, signed draft artifacts, user acceptance and live Pages/public beta remain open. No tag or release created.
+
+Follow-up: [R15-CLOSURE-03](r15-closure-03.md) records the successful experiment and the new local-build runtime contract; promoted-runtime acceptance is pending.
