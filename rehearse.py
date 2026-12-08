@@ -1,29 +1,84 @@
 """Opt-in, synthetic-only PostgreSQL rehearsal in a disposable Docker container."""
 import argparse
 import json
+import math
+from pathlib import Path
 import subprocess
 import threading
 import time
 import uuid
 
-IMAGE = "postgres:16"
+IMAGE = "postgres@sha256:ce81150802644ddfac1db4da9e63be6f2a3818aa6ee98a7a28838aeea65dc37a"
 SCENARIOS = {
     "additive": ("ALTER TABLE items ADD COLUMN note text;", "SELECT note FROM items LIMIT 1;", True),
     "destructive": ("ALTER TABLE items DROP COLUMN payload;", "SELECT id FROM items LIMIT 1;", True),
+    "index": ("CREATE INDEX items_payload_idx ON items(payload);", "SELECT payload FROM items ORDER BY payload LIMIT 1;", True),
+    "foreign-key": ("ALTER TABLE item_details ADD CONSTRAINT details_item_fk FOREIGN KEY (item_id) REFERENCES items(id);", "SELECT i.id FROM items i JOIN item_details d ON d.item_id=i.id LIMIT 1;", True),
+    "constraint": ("ALTER TABLE items ADD CONSTRAINT payload_nonempty CHECK (length(payload)>0);", "SELECT payload FROM items WHERE length(payload)>0 LIMIT 1;", True),
+    "data-change": ("UPDATE item_details SET label='changed' WHERE item_id=1;", "SELECT label FROM item_details LIMIT 1;", True),
     "rollback": ("ALTER TABLE items ADD COLUMN note text; SELECT 1/0;", "SELECT note FROM items LIMIT 1;", False),
 }
 OLD_CLIENT = "SELECT id, payload FROM items LIMIT 1;"
-SEED = "CREATE TABLE items (id integer PRIMARY KEY, payload text NOT NULL); INSERT INTO items SELECT n, 'synthetic-' || n FROM generate_series(1, 100) AS n;"
+def seed_sql(rows):
+    # Only a bounded, validated integer is interpolated; no user SQL is accepted.
+    return ("CREATE TABLE items (id integer PRIMARY KEY, payload text NOT NULL); "
+            f"INSERT INTO items SELECT n, 'synthetic-' || n FROM generate_series(1, {rows}) AS n; "
+            "CREATE TABLE item_details (item_id integer PRIMARY KEY, label text NOT NULL); "
+            "INSERT INTO item_details SELECT id, 'detail-' || id FROM items;")
+
+
+def unique_fields(pairs):
+    result = {}
+    for key, value in pairs:
+        if key in result:
+            raise ValueError("duplicate fixture field")
+        result[key] = value
+    return result
+
+
+def load_fixture(path):
+    with Path(path).open("rb") as source:
+        raw = source.read(8193)
+    if len(raw) > 8192:
+        raise ValueError("fixture too large")
+    data = json.loads(raw.decode("utf-8"), object_pairs_hook=unique_fields)
+    if type(data) is not dict or set(data) != {"scenario", "rows", "workers", "hold_ms", "query_budget_ms", "lock_budget_ms"}:
+        raise ValueError("unexpected fixture fields")
+    if type(data["scenario"]) is not str or data["scenario"] not in SCENARIOS:
+        raise ValueError("unknown scenario")
+    for key, low, high in (("rows", 1, 10000), ("workers", 1, 4),
+                           ("hold_ms", 500, 3000), ("query_budget_ms", 0, 60000),
+                           ("lock_budget_ms", 0, 60000)):
+        if type(data[key]) is not int or not low <= data[key] <= high:
+            raise ValueError("fixture value out of bounds")
+    return data
+
 SNAPSHOT = """
 SELECT json_build_object(
  'columns', (SELECT json_agg(column_name ORDER BY ordinal_position) FROM information_schema.columns
              WHERE table_schema='public' AND table_name='items'),
  'row_count', (SELECT count(*) FROM items),
  'id_digest', (SELECT md5(string_agg(id::text, ',' ORDER BY id)) FROM items),
- 'payload_digest', (SELECT md5(string_agg(to_jsonb(i)->>'payload', ',' ORDER BY id)) FROM items i)
+ 'payload_digest', (SELECT md5(string_agg(to_jsonb(i)->>'payload', ',' ORDER BY id)) FROM items i),
+ 'details_count', (SELECT count(*) FROM item_details),
+ 'details_digest', (SELECT md5(json_agg(to_jsonb(d) ORDER BY item_id)::text) FROM item_details d),
+ 'indexes', (SELECT coalesce(json_agg(indexdef ORDER BY indexname), '[]'::json)
+             FROM pg_indexes WHERE schemaname='public' AND tablename IN ('items','item_details')),
+ 'constraints', (SELECT coalesce(json_agg(conname || ':' || pg_get_constraintdef(oid) ORDER BY conname), '[]'::json)
+                 FROM pg_constraint WHERE conrelid IN ('items'::regclass,'item_details'::regclass))
 );
 """
-WAIT_SAMPLE = "SELECT count(*) FROM pg_stat_activity WHERE application_name='sr-workload' AND wait_event_type='Lock';"
+LOCK_SAMPLE = """
+SELECT json_build_object(
+ 'wait_ms', (SELECT max(extract(epoch FROM clock_timestamp()-l.waitstart)*1000)
+             FROM pg_locks l JOIN pg_stat_activity a ON a.pid=l.pid
+             WHERE a.application_name='sr-workload' AND NOT l.granted AND l.waitstart IS NOT NULL
+               AND l.relation='items'::regclass),
+ 'held', EXISTS (SELECT 1 FROM pg_locks l JOIN pg_stat_activity a ON a.pid=l.pid
+                 WHERE a.application_name='sr-migration' AND l.granted
+                   AND l.mode='AccessExclusiveLock' AND l.relation='items'::regclass)
+);
+"""
 
 
 def run(args, sql=None, timeout=20):
@@ -90,8 +145,8 @@ def findings_for(report, budget):
     before, after = report["before"], report["after"]
     for column in sorted(set(before["columns"]) - set(after["columns"])):
         findings.append({"code": "column_removed", "column": column})
-    for key in ("row_count", "id_digest", "payload_digest"):
-        if before[key] != after[key]:
+    for key in ("row_count", "id_digest", "payload_digest", "details_count", "details_digest"):
+        if before.get(key) != after.get(key):
             findings.append({"code": "data_preservation_changed", "field": key})
     for client, passed in report["clients"].items():
         if not passed:
@@ -104,23 +159,32 @@ def findings_for(report, budget):
         findings.append({"code": "query_latency_budget_exceeded", "budget_ms": budget})
     if not report["workload"]["lock_wait_samples"]:
         findings.append({"code": "lock_contention_not_observed"})
+    lock = report.get("lock")
+    if lock is not None:
+        if lock["hold_lower_ms"] is None or lock["wait_lower_ms"] is None:
+            findings.append({"code": "lock_measurement_incomplete"})
+        elif lock["hold_lower_ms"] > lock["budget_ms"]:
+            findings.append({"code": "lock_hold_budget_exceeded"})
+        elif lock["hold_upper_ms"] > lock["budget_ms"]:
+            findings.append({"code": "lock_hold_budget_uncertain"})
     return findings
 
 
-def rehearse(scenario, budget):
+def rehearse(scenario, budget, rows=100, worker_count=1, hold_ms=2000, lock_budget=10000):
     migration, new_query, expected_commit = SCENARIOS[scenario]
     with Sandbox() as db:
-        db.value(SEED)
+        db.value(seed_sql(rows))
         before = json.loads(db.value(SNAPSHOT))
         version = db.value("SHOW server_version;")
         stop, started = threading.Event(), threading.Event()
         latencies, errors, waits, observer_errors = [], [], [], []
+        wait_ages, held_samples = [], []
 
         def workload():
             while not stop.is_set():
                 start = time.monotonic()
                 try:
-                    result = db.query(OLD_CLIENT, "sr-workload")
+                    result = db.query(OLD_CLIENT + " SELECT label FROM item_details LIMIT 1;", "sr-workload")
                     latencies.append(round((time.monotonic() - start) * 1000, 3))
                     if result.returncode:
                         errors.append("query_failed")
@@ -134,14 +198,21 @@ def rehearse(scenario, budget):
         def observe():
             while not stop.is_set():
                 try:
-                    if int(db.value(WAIT_SAMPLE)):
-                        waits.append(time.monotonic())
-                except (RuntimeError, OSError, ValueError, subprocess.TimeoutExpired):
+                    start = time.monotonic()
+                    sample = json.loads(db.value(LOCK_SAMPLE))
+                    end = time.monotonic()
+                    if sample["wait_ms"] is not None:
+                        waits.append(end)
+                        wait_ages.append(max(0, sample["wait_ms"]))
+                    if sample["held"]:
+                        held_samples.append((start, end))
+                except (RuntimeError, OSError, ValueError, RecursionError, subprocess.TimeoutExpired):
                     observer_errors.append("sampling_failed")
                     return
                 stop.wait(0.04)
 
-        workers = [threading.Thread(target=workload), threading.Thread(target=observe)]
+        workers = [threading.Thread(target=workload) for _ in range(worker_count)]
+        workers.append(threading.Thread(target=observe))
         for worker in workers:
             worker.start()
         try:
@@ -151,7 +222,7 @@ def rehearse(scenario, budget):
             # A failing SQL statement disconnects psql and PostgreSQL rolls back.
             start = time.monotonic()
             result = db.query("BEGIN; LOCK TABLE items IN ACCESS EXCLUSIVE MODE; "
-                              "SELECT pg_sleep(2); " + migration + " COMMIT;", "sr-migration")
+                              f"SELECT pg_sleep({hold_ms / 1000:.3f}); " + migration + " COMMIT;", "sr-migration")
             elapsed = round((time.monotonic() - start) * 1000, 3)
         finally:
             stop.set()
@@ -168,13 +239,22 @@ def rehearse(scenario, budget):
         if not committed and before != after:
             raise RuntimeError("failed migration did not preserve the baseline snapshot")
         report = {
-            "scenario": scenario, "postgres_version": version,
+            "scenario": scenario, "postgres_version": version, "image": IMAGE,
+            "fixture": {"rows": rows, "workers": worker_count, "hold_ms": hold_ms,
+                        "query_budget_ms": budget, "lock_budget_ms": lock_budget},
             "before": before, "after": after,
             "migration": {"outcome": "committed" if committed else "rolled_back",
                           "elapsed_ms": elapsed, "exit_code": result.returncode,
                           "expected_error_sqlstate": None if committed else "22012"},
             "clients": {"old": db.query(OLD_CLIENT).returncode == 0,
                         "new": db.query(new_query).returncode == 0},
+            "lock": {"budget_ms": lock_budget,
+                     "hold_lower_ms": math.floor(max(0, (held_samples[-1][0] - held_samples[0][1]) * 1000))
+                     if held_samples else None,
+                     "hold_upper_ms": math.ceil(elapsed + 1),
+                     "wait_lower_ms": math.floor(max(wait_ages)) if wait_ages else None,
+                     "wait_upper_ms": math.ceil(max(latencies, default=0) + 1) if wait_ages else None,
+                     "held_samples": len(held_samples)},
             "workload": {"queries": len(latencies), "errors": len(errors),
                          "max_query_ms": max(latencies, default=0),
                          "lock_wait_samples": len(waits),
@@ -188,13 +268,22 @@ def rehearse(scenario, budget):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("scenario", choices=sorted(SCENARIOS))
-    parser.add_argument("--query-budget-ms", type=int, default=5000)
+    parser.add_argument("scenario", nargs="?", choices=sorted(SCENARIOS))
+    parser.add_argument("--fixture", type=Path)
+    parser.add_argument("--query-budget-ms", type=int)
     args = parser.parse_args()
-    if args.query_budget_ms < 0:
-        parser.error("query budget must be non-negative")
+    if (args.scenario is None) == (args.fixture is None):
+        parser.error("choose exactly one scenario or fixture")
+    if args.query_budget_ms is not None and (args.fixture or not 0 <= args.query_budget_ms <= 60000):
+        parser.error("invalid query budget or fixture override")
     try:
-        report = rehearse(args.scenario, args.query_budget_ms)
+        if args.fixture:
+            fixture = load_fixture(args.fixture)
+            report = rehearse(fixture["scenario"], fixture["query_budget_ms"],
+                              fixture["rows"], fixture["workers"], fixture["hold_ms"],
+                              fixture["lock_budget_ms"])
+        else:
+            report = rehearse(args.scenario, 5000 if args.query_budget_ms is None else args.query_budget_ms)
     except (RuntimeError, OSError, ValueError, subprocess.TimeoutExpired):
         print(json.dumps({"status": "execution_error", "findings": []}))
         return 2
