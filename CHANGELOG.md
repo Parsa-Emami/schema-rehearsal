@@ -17,3 +17,4 @@
 - Add canonical beta/rc versioning, deterministic source packaging, actual candidate verification, pinned image scanning and package inventory evidence, and draft-only signed prerelease automation (R15 acceptance pending).
 - Record the actual R15 image-security blocker, rotate the candidate PostgreSQL digest, strengthen scan coverage, add pinned full project SBOM schema validation and require live main rules at release preflight.
 - Record Alpine scan and live regression evidence; add non-root derivative build/scan/probe experiment, image-identity checks, blocking scan target attribution and redacted SQLSTATE diagnostics without waiving the release gate.
+- Promote the reviewed non-root local runtime, bind full acceptance and scanner evidence to immutable image IDs, extend v1 report identity compatibility and align build-base/recipe SBOM and consumer verification.
