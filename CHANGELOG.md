@@ -13,3 +13,4 @@
 - Harden PostgreSQL roles, Docker privileges, JSON and direct execution boundaries; add evidence digest verification, security regressions and optional image SBOM inventory.
 - Add R12 reproducible synthetic offline/live benchmark corpus, phase and workload timings, optional cgroup measurements, regression comparison and hosted measurement job.
 - Add clean consumer archive acceptance, multi-platform offline CI, live packaged smoke/acceptance, R12 measured evidence summary and independent pilot protocol.
+- Add R14 onboarding, Python API, troubleshooting, developer and release guides, architecture ADR, responsive documentation portal and executable documentation checks.
