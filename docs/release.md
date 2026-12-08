@@ -1,6 +1,6 @@
 # Release preparation and verification
 
-No stable release is claimed by R14. The existing release workflow is designed to create a draft release from a semantic version tag on a commit reachable from main. R15/R16 must close the applicable gates in the [acceptance registry](evidence/r13-registry.json), including external image assurance and signed artifact verification. Do not create a tag simply to test packaging.
+No stable or public beta release is claimed by R15. The release workflow accepts beta/rc tags only, requires current main and successful main push CI, verifies signed attestations, and creates a draft prerelease. See [R15 beta engineering](r15-beta-release.md). R15/R16 must close the applicable gates in the [acceptance registry](evidence/r13-registry.json), including external image assurance and signed artifact verification. Do not create a tag simply to test packaging.
 
 ## Local build (does not publish)
 
@@ -30,6 +30,6 @@ The attestation steps require network access and an installed, appropriately aut
 
 ## Release gate checklist
 
-Confirm required hosted checks on the actual candidate, active main rules, clean archive tests, documented scope, license, supported platforms, security review, external acceptance and signed provenance/SBOM. Record actual evidence links and commit. The workflow creates a draft, not proof of public publication; a maintainer reviews it before any release is announced. A prerelease may disclose explicitly accepted noncritical scope exclusions but must not claim stable acceptance while mandatory gates are open.
+Confirm required hosted checks on the actual candidate, active main rules, clean archive tests, documented scope, license, supported platforms, security review, external acceptance and signed provenance/SBOM. Record actual evidence links and commit. The workflow creates a draft prerelease, not proof of public publication; a maintainer reviews it before any release is announced. A prerelease may disclose explicitly accepted noncritical scope exclusions but must not claim stable acceptance while mandatory gates are open.
 
 See [R13 acceptance protocol](r13-acceptance.md), [engineering rules](../RULES.md) and [roadmap](../ROADMAP.md).
