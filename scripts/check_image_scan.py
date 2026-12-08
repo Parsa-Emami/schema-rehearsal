@@ -53,13 +53,13 @@ def assess(document, expected_image=IMAGE, image_id=None):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("report", type=Path)
-    parser.add_argument("--candidate-image-id", help="immutable local candidate ID (experimental only)")
+    parser.add_argument("--runtime-image-id", required=True, help="immutable prepared local image ID")
     args = parser.parse_args()
     try:
         raw = read_bytes(args.report, limit=16 * 1024 * 1024)
         report = bounded_tree(json.loads(raw.decode("utf-8"), object_pairs_hook=unique_object,
                                          parse_constant=reject_constant))
-        result = assess(report, "schema-rehearsal-postgres-candidate:ci", args.candidate_image_id) if args.candidate_image_id else assess(report)
+        result = assess(report, "schema-rehearsal-postgres:local", args.runtime_image_id)
         result["scan_report_sha256"] = hashlib.sha256(raw).hexdigest()
         result["checked_at_utc"] = datetime.now(timezone.utc).isoformat()
         print(json.dumps(result, sort_keys=True))
