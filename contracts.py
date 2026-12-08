@@ -1,6 +1,8 @@
 """SchemaRehearsal v1 local contract and bounded JSON Schema subset."""
 import json
 import math
+import os
+import stat
 import re
 from pathlib import Path
 
@@ -29,17 +31,53 @@ def reject_constant(_):
     raise ContractError("invalid_json")
 
 
-def read_document(path, limit=MAX_INPUT):
+def read_bytes(path, limit=MAX_INPUT):
+    """Read only regular files; refuse final-component symlinks where supported."""
     try:
-        with Path(path).open("rb") as stream:
+        flags = os.O_RDONLY | getattr(os, "O_NONBLOCK", 0) | getattr(os, "O_NOFOLLOW", 0)
+        with os.fdopen(os.open(path, flags), "rb") as stream:
+            if not stat.S_ISREG(os.fstat(stream.fileno()).st_mode):
+                raise ContractError("input_io")
             raw = stream.read(limit + 1)
     except OSError as exc:
         raise ContractError("input_io") from exc
     if len(raw) > limit:
         raise ContractError("input_too_large")
+    return raw
+
+
+def bounded_tree(document):
+    """Limit depth and total nodes, including direct in-process inputs."""
+    stack = [(document, 0)]
+    count = 0
+    while stack:
+        value, depth = stack.pop()
+        count += 1
+        if depth > 64 or count > 100000:
+            raise ContractError("input_too_large")
+        if type(value) is dict:
+            if len(value) > 100000 - count:
+                raise ContractError("input_too_large")
+            if any(type(key) is not str for key in value):
+                raise ContractError("invalid_request")
+            stack.extend((item, depth + 1) for item in value.values())
+        elif type(value) is list:
+            if len(value) > 100000 - count:
+                raise ContractError("input_too_large")
+            stack.extend((item, depth + 1) for item in value)
+        elif type(value) is float and not math.isfinite(value):
+            raise ContractError("invalid_json")
+        elif type(value) not in (str, int, float, bool, type(None)):
+            raise ContractError("invalid_request")
+    return document
+
+
+def read_document(path, limit=MAX_INPUT):
+    raw = read_bytes(path, limit)
     try:
-        return json.loads(raw.decode("utf-8"), object_pairs_hook=unique_object,
-                          parse_constant=reject_constant)
+        document = json.loads(raw.decode("utf-8"), object_pairs_hook=unique_object,
+                              parse_constant=reject_constant)
+        return bounded_tree(document)
     except ContractError:
         raise
     except (ValueError, RecursionError) as exc:
@@ -110,6 +148,7 @@ def matches(value, spec):
 
 
 def validate_request(document):
+    bounded_tree(document)
     if type(document) is not dict:
         raise ContractError("invalid_request")
     if type(document.get("schema_version")) is not int or document["schema_version"] != VERSION:
@@ -120,7 +159,8 @@ def validate_request(document):
         valid = False
     if not valid:
         raise ContractError("invalid_request")
-    if document["mode"] == "rehearse" and len(json.dumps(document, ensure_ascii=False).encode("utf-8")) > MAX_LIVE_INPUT:
+    limit = MAX_LIVE_INPUT if document["mode"] == "rehearse" else MAX_INPUT
+    if len(json.dumps(document, ensure_ascii=False).encode("utf-8")) > limit:
         raise ContractError("input_too_large")
     return document
 
