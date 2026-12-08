@@ -62,7 +62,7 @@ class RegressionTests(unittest.TestCase):
     def baseline(self):
         metric = {"wall_ms": {"p50": 1, "p95": 2}}
         return {"benchmark_version": 1, "smoke": False, "mode": "offline",
-                "machine": {"arch": "test"}, "cases": [{"id": "offline-test",
+                "machine": {"arch": "test"}, "source": {"commit": "test", "dirty": False}, "cases": [{"id": "offline-test",
                 "configuration": {"iterations": 30}, "core": copy.deepcopy(metric),
                 "api": copy.deepcopy(metric)}]}
 
@@ -79,7 +79,7 @@ class RegressionTests(unittest.TestCase):
     def test_reject_incomparable_runs(self):
         baseline = self.baseline()
         for change in ({"smoke": True}, {"machine": {"arch": "different"}},
-                       {"cases": []}, {"benchmark_version": 2}):
+                       {"cases": []}, {"benchmark_version": 2}, {"source": {"dirty": True}}):
             with self.assertRaises(ContractError):
                 compare(baseline, baseline | change, 25)
         current = copy.deepcopy(baseline)
