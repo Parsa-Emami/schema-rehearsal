@@ -51,4 +51,4 @@ Run both revisions with identical parameters on the same quiet, controlled host.
 
 The required Local tests job executes the full synthetic corpus with 20 offline iterations and three live repetitions per case, publishing actual JSON measurements in the job log. Shared GitHub runners are not stable benchmark hosts, so no cross-run timing threshold is enforced there. The tests cover percentile calculations, deterministic fixtures, regression classification, incompatible reports, cgroup counter handling and CLI export. Do not claim measured results until the relevant run succeeds. No speculative optimization was applied; profile a reproducible bottleneck before changing engine behavior.
 
-R12 final CI, independent reproduction and a controlled-host before/after performance baseline remain pending.
+R12 [hosted corpus passed](https://github.com/Parsa-Emami/schema-rehearsal/actions/runs/47998721246); see the [measured summary](evidence/r12-hosted-summary.json). Independent reproduction and controlled-host before/after comparison remain pending.
