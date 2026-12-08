@@ -49,7 +49,7 @@ No arbitrary SQL, production connections, full Flyway/Liquibase/Atlas runtime, H
 | [Live PostgreSQL](docs/r07-rehearsal.md) | [Migration integration](docs/r10-integrations.md) |
 | [Experimental workspace](docs/r09-workspace.md) | [Benchmark methodology](docs/r12-benchmark.md) |
 | [Troubleshooting](docs/troubleshooting.md) | [Architecture](docs/architecture.md) · [Threat model](docs/threat-model.md) |
-| [Developer guide](docs/development.md) | [Release verification](docs/release.md) · [Beta release engineering](docs/r15-beta-release.md) · [Release blocker remediation](docs/r15-closure.md) · [Independent acceptance](docs/r13-acceptance.md) |
+| [Developer guide](docs/development.md) | [Release verification](docs/release.md) · [Beta release engineering](docs/r15-beta-release.md) · [Release blocker remediation](docs/r15-closure.md) · [Targeted runtime experiment](docs/r15-closure-02.md) · [Independent acceptance](docs/r13-acceptance.md) |
 
 [Documentation portal](https://parsa-emami.github.io/schema-rehearsal/) · [Measured hosted benchmark summary](docs/evidence/r12-hosted-summary.json)
 
