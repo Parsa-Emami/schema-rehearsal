@@ -13,7 +13,7 @@ python3 schema_rehearsal.py schema request
 python3 schema_rehearsal.py schema report
 ```
 
-For a live rehearsal, acquire the pinned image from [R07](r07-rehearsal.md), then:
+For a live rehearsal, prepare the local runtime from [R07](r07-rehearsal.md), then:
 
 ```sh
 python3 schema_rehearsal.py upgrade examples/rehearsal.json --mode rehearse --output live.json
