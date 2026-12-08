@@ -40,6 +40,17 @@ class ReleasePolicyTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             SCAN["assess"](self.report("not-a-severity"))
 
+    def test_malformed_scan_never_becomes_clean(self):
+        for invalid in (False, {}, "", 0, [None], [{"Severity": "HIGH", "VulnerabilityID": "", "PkgName": "p", "InstalledVersion": "1"}]):
+            report = self.report("LOW")
+            report["Results"][0]["Vulnerabilities"] = invalid
+            with self.subTest(invalid=invalid), self.assertRaises(ValueError):
+                SCAN["assess"](report)
+        report = self.report("LOW")
+        report["Results"].append(None)
+        with self.assertRaises(ValueError):
+            SCAN["assess"](report)
+
     def test_candidate_identity_bound_scan(self):
         image_id = "sha256:" + "a" * 64
         report = self.report("LOW") | {"ArtifactName": "schema-rehearsal-postgres-candidate:ci",
