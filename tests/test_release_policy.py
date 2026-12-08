@@ -33,11 +33,18 @@ class ReleasePolicyTests(unittest.TestCase):
 
     def test_scan_missing_coverage(self):
         for change in ({"ArtifactName": "postgres:latest"}, {"Results": []},
-                       {"Results": [{"Class": "lang-pkgs", "Type": "python-pkg"}]}):
+                       {"Results": [{"Class": "lang-pkgs", "Type": "python-pkg"}]},
+                       {"Results": [{"Class": "os-pkgs", "Type": "alpine", "Packages": []}]}):
             with self.assertRaises(ValueError):
                 SCAN["assess"](self.report("LOW") | change)
         with self.assertRaises(ValueError):
             SCAN["assess"](self.report("not-a-severity"))
+
+    def test_image_reference_consistency(self):
+        ci = (ROOT / ".github/workflows/ci.yml").read_text(encoding="utf-8")
+        guide = (ROOT / "docs/r07-rehearsal.md").read_text(encoding="utf-8")
+        self.assertEqual(ci.count(IMAGE), 3)
+        self.assertIn("docker pull " + IMAGE, guide)
 
     def test_release_workflow_draft_only(self):
         source = (ROOT / ".github/workflows/release.yml").read_text(encoding="utf-8")
