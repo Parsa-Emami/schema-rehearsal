@@ -38,8 +38,8 @@ def inspect_runtime(document):
     return identity
 
 
-def resolve_runtime():
-    expected = os.environ.get("SR_RUNTIME_IMAGE_ID")
+def resolve_runtime(*, use_expected=True):
+    expected = os.environ.get("SR_RUNTIME_IMAGE_ID") if use_expected else None
     if expected is not None and not re.fullmatch(r"sha256:[0-9a-f]{64}", expected):
         raise RuntimeError("invalid expected runtime image ID")
     try:
@@ -58,7 +58,7 @@ def prepare():
     labels = [item for key, value in expected_labels().items() for item in ("--label", key + "=" + value)]
     subprocess.run(["docker", "build", "--network", "none", "--pull=false", "--tag", RUNTIME_TAG,
                     *labels, str(RECIPE.parent)], check=True, timeout=180)
-    identity = resolve_runtime()
+    identity = resolve_runtime(use_expected=False)
     subprocess.run(["docker", "run", "--rm", "--network", "none", "--cap-drop", "ALL",
                     "--security-opt", "no-new-privileges", "--entrypoint", "sh", identity, "-ec",
                     'test "$(id -u)" = 70; test ! -e /usr/local/bin/gosu; test ! -L /usr/local/bin/su-exec'],
