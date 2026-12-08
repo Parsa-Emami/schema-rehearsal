@@ -4,6 +4,8 @@ on:
   push:
     branches: [main]
   workflow_dispatch:
+  schedule:
+    - cron: '23 4 * * 1'
 permissions:
   contents: read
 jobs:
@@ -195,3 +197,41 @@ jobs:
         run: |
           go install github.com/zricethezav/gitleaks/v8@v8.30.0
           "$(go env GOPATH)/bin/gitleaks" git --redact --log-opts="--all" .
+
+  maintenance-report:
+    name: Scheduled maintenance evidence
+    if: always() && github.ref == 'refs/heads/main' && (github.event_name == 'schedule' || github.event_name == 'workflow_dispatch')
+    needs: [tests, archive-platforms, supply-chain]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@93cb6efe18208431cddfb8368fd83d5badbf9bfd
+        with:
+          persist-credentials: false
+      - name: Collect aggregate maintenance evidence
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TEST_RESULT: ${{ needs.tests.result }}
+          ARCHIVE_RESULT: ${{ needs.archive-platforms.result }}
+          SUPPLY_RESULT: ${{ needs.supply-chain.result }}
+        run: |
+          tmp=$(mktemp -d)
+          trap 'rm -rf "$tmp"' EXIT
+          jq -n --arg tests "$TEST_RESULT" --arg archive "$ARCHIVE_RESULT" --arg supply "$SUPPLY_RESULT" '{"tests":$tests,"archive-platforms":$archive,"supply-chain":$supply}' > "$tmp/checks.json"
+          gh api "repos/$GITHUB_REPOSITORY" --jq '{full_name,stargazers_count,forks_count,subscribers_count,open_issues_count}' > "$tmp/repo.json"
+          gh api --paginate --slurp "repos/$GITHUB_REPOSITORY/issues?state=open&per_page=100" | jq 'add // [] | map({number,state,repository_url} + (if has("pull_request") then {pull_request:{}} else {} end))' > "$tmp/issues.json"
+          gh api --paginate --slurp "repos/$GITHUB_REPOSITORY/releases?per_page=100" | jq 'add // [] | map({id,tag_name,draft,prerelease})' > "$tmp/releases.json"
+          current=$(gh api "repos/$GITHUB_REPOSITORY/branches/main" --jq .commit.sha)
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          python3 maintenance_health.py --checks "$tmp/checks.json" --source "$GITHUB_SHA" --main "$current" --repo "$tmp/repo.json" --issues "$tmp/issues.json" --releases "$tmp/releases.json" --output "$RUNNER_TEMP/sr-maintenance.json" | tee -a "$GITHUB_STEP_SUMMARY"
+      - name: Retain aggregate maintenance report
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: maintenance-health
+          path: ${{ runner.temp }}/sr-maintenance.json
+          if-no-files-found: warn
+          retention-days: 30
