@@ -1,0 +1,1499 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "SchemaRehearsal report v1",
+  "oneOf": [
+    {
+      "type": "object",
+      "properties": {
+        "schema_version": {
+          "const": 1
+        },
+        "mode": {
+          "const": "check"
+        },
+        "status": {
+          "const": "ok"
+        },
+        "findings": {
+          "type": "array",
+          "items": {
+            "oneOf": [
+              {
+                "type": "object",
+                "properties": {
+                  "code": {
+                    "const": "column_removed"
+                  },
+                  "table": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 256
+                  },
+                  "column": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 256
+                  }
+                },
+                "required": [
+                  "code",
+                  "table",
+                  "column"
+                ],
+                "additionalProperties": false
+              },
+              {
+                "type": "object",
+                "properties": {
+                  "code": {
+                    "const": "old_client_column_missing"
+                  },
+                  "table": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 256
+                  },
+                  "column": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 256
+                  }
+                },
+                "required": [
+                  "code",
+                  "table",
+                  "column"
+                ],
+                "additionalProperties": false
+              },
+              {
+                "type": "object",
+                "properties": {
+                  "code": {
+                    "const": "lock_budget_exceeded"
+                  },
+                  "milliseconds": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 9007199254740991
+                  },
+                  "budget": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 9007199254740991
+                  }
+                },
+                "required": [
+                  "code",
+                  "milliseconds",
+                  "budget"
+                ],
+                "additionalProperties": false
+              }
+            ]
+          },
+          "maxItems": 0
+        },
+        "evidence": {
+          "type": "object",
+          "properties": {
+            "lock_ms": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 9007199254740991
+            },
+            "lock_budget_ms": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 9007199254740991
+            }
+          },
+          "required": [
+            "lock_ms",
+            "lock_budget_ms"
+          ],
+          "additionalProperties": false
+        },
+        "error": {
+          "type": "null"
+        }
+      },
+      "required": [
+        "schema_version",
+        "mode",
+        "status",
+        "findings",
+        "evidence",
+        "error"
+      ],
+      "additionalProperties": false
+    },
+    {
+      "type": "object",
+      "properties": {
+        "schema_version": {
+          "const": 1
+        },
+        "mode": {
+          "const": "check"
+        },
+        "status": {
+          "const": "findings"
+        },
+        "findings": {
+          "type": "array",
+          "items": {
+            "oneOf": [
+              {
+                "type": "object",
+                "properties": {
+                  "code": {
+                    "const": "column_removed"
+                  },
+                  "table": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 256
+                  },
+                  "column": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 256
+                  }
+                },
+                "required": [
+                  "code",
+                  "table",
+                  "column"
+                ],
+                "additionalProperties": false
+              },
+              {
+                "type": "object",
+                "properties": {
+                  "code": {
+                    "const": "old_client_column_missing"
+                  },
+                  "table": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 256
+                  },
+                  "column": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 256
+                  }
+                },
+                "required": [
+                  "code",
+                  "table",
+                  "column"
+                ],
+                "additionalProperties": false
+              },
+              {
+                "type": "object",
+                "properties": {
+                  "code": {
+                    "const": "lock_budget_exceeded"
+                  },
+                  "milliseconds": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 9007199254740991
+                  },
+                  "budget": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 9007199254740991
+                  }
+                },
+                "required": [
+                  "code",
+                  "milliseconds",
+                  "budget"
+                ],
+                "additionalProperties": false
+              }
+            ]
+          },
+          "minItems": 1
+        },
+        "evidence": {
+          "type": "object",
+          "properties": {
+            "lock_ms": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 9007199254740991
+            },
+            "lock_budget_ms": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 9007199254740991
+            }
+          },
+          "required": [
+            "lock_ms",
+            "lock_budget_ms"
+          ],
+          "additionalProperties": false
+        },
+        "error": {
+          "type": "null"
+        }
+      },
+      "required": [
+        "schema_version",
+        "mode",
+        "status",
+        "findings",
+        "evidence",
+        "error"
+      ],
+      "additionalProperties": false
+    },
+    {
+      "type": "object",
+      "properties": {
+        "schema_version": {
+          "const": 1
+        },
+        "mode": {
+          "const": "rehearse"
+        },
+        "status": {
+          "const": "ok"
+        },
+        "findings": {
+          "type": "array",
+          "items": {
+            "oneOf": [
+              {
+                "type": "object",
+                "properties": {
+                  "code": {
+                    "const": "column_removed"
+                  },
+                  "column": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 256
+                  }
+                },
+                "required": [
+                  "code",
+                  "column"
+                ],
+                "additionalProperties": false
+              },
+              {
+                "type": "object",
+                "properties": {
+                  "code": {
+                    "const": "data_preservation_changed"
+                  },
+                  "field": {
+                    "enum": [
+                      "row_count",
+                      "id_digest",
+                      "payload_digest",
+                      "details_count",
+                      "details_digest"
+                    ]
+                  }
+                },
+                "required": [
+                  "code",
+                  "field"
+                ],
+                "additionalProperties": false
+              },
+              {
+                "type": "object",
+                "properties": {
+                  "code": {
+                    "const": "client_incompatible"
+                  },
+                  "client": {
+                    "enum": [
+                      "old",
+                      "new"
+                    ]
+                  }
+                },
+                "required": [
+                  "code",
+                  "client"
+                ],
+                "additionalProperties": false
+              },
+              {
+                "type": "object",
+                "properties": {
+                  "code": {
+                    "const": "query_latency_budget_exceeded"
+                  },
+                  "budget_ms": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 60000
+                  }
+                },
+                "required": [
+                  "code",
+                  "budget_ms"
+                ],
+                "additionalProperties": false
+              },
+              {
+                "type": "object",
+                "properties": {
+                  "code": {
+                    "const": "migration_failed"
+                  }
+                },
+                "required": [
+                  "code"
+                ],
+                "additionalProperties": false
+              },
+              {
+                "type": "object",
+                "properties": {
+                  "code": {
+                    "const": "workload_query_failed"
+                  }
+                },
+                "required": [
+                  "code"
+                ],
+                "additionalProperties": false
+              },
+              {
+                "type": "object",
+                "properties": {
+                  "code": {
+                    "const": "lock_contention_not_observed"
+                  }
+                },
+                "required": [
+                  "code"
+                ],
+                "additionalProperties": false
+              },
+              {
+                "type": "object",
+                "properties": {
+                  "code": {
+                    "const": "lock_measurement_incomplete"
+                  }
+                },
+                "required": [
+                  "code"
+                ],
+                "additionalProperties": false
+              },
+              {
+                "type": "object",
+                "properties": {
+                  "code": {
+                    "const": "lock_hold_budget_exceeded"
+                  }
+                },
+                "required": [
+                  "code"
+                ],
+                "additionalProperties": false
+              },
+              {
+                "type": "object",
+                "properties": {
+                  "code": {
+                    "const": "lock_hold_budget_uncertain"
+                  }
+                },
+                "required": [
+                  "code"
+                ],
+                "additionalProperties": false
+              }
+            ]
+          },
+          "maxItems": 0
+        },
+        "evidence": {
+          "type": "object",
+          "properties": {
+            "scenario": {
+              "enum": [
+                "additive",
+                "destructive",
+                "index",
+                "foreign-key",
+                "constraint",
+                "data-change",
+                "rollback"
+              ]
+            },
+            "postgres_version": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 4096
+            },
+            "image": {
+              "type": "string",
+              "pattern": "^postgres@sha256:[0-9a-f]{64}$"
+            },
+            "fixture": {
+              "type": "object",
+              "properties": {
+                "rows": {
+                  "type": "integer",
+                  "minimum": 1,
+                  "maximum": 10000
+                },
+                "workers": {
+                  "type": "integer",
+                  "minimum": 1,
+                  "maximum": 4
+                },
+                "hold_ms": {
+                  "type": "integer",
+                  "minimum": 500,
+                  "maximum": 3000
+                },
+                "query_budget_ms": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 60000
+                },
+                "lock_budget_ms": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 60000
+                }
+              },
+              "required": [
+                "rows",
+                "workers",
+                "hold_ms",
+                "query_budget_ms",
+                "lock_budget_ms"
+              ],
+              "additionalProperties": false
+            },
+            "before": {
+              "type": "object",
+              "properties": {
+                "columns": {
+                  "type": "array",
+                  "items": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 4096
+                  }
+                },
+                "row_count": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 9007199254740991
+                },
+                "id_digest": {
+                  "oneOf": [
+                    {
+                      "type": "string",
+                      "pattern": "^[0-9a-f]{32}$"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "payload_digest": {
+                  "oneOf": [
+                    {
+                      "type": "string",
+                      "pattern": "^[0-9a-f]{32}$"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "details_count": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 9007199254740991
+                },
+                "details_digest": {
+                  "oneOf": [
+                    {
+                      "type": "string",
+                      "pattern": "^[0-9a-f]{32}$"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "indexes": {
+                  "type": "array",
+                  "items": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 4096
+                  }
+                },
+                "constraints": {
+                  "type": "array",
+                  "items": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 4096
+                  }
+                }
+              },
+              "required": [
+                "columns",
+                "row_count",
+                "id_digest",
+                "payload_digest",
+                "details_count",
+                "details_digest",
+                "indexes",
+                "constraints"
+              ],
+              "additionalProperties": false
+            },
+            "after": {
+              "type": "object",
+              "properties": {
+                "columns": {
+                  "type": "array",
+                  "items": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 4096
+                  }
+                },
+                "row_count": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 9007199254740991
+                },
+                "id_digest": {
+                  "oneOf": [
+                    {
+                      "type": "string",
+                      "pattern": "^[0-9a-f]{32}$"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "payload_digest": {
+                  "oneOf": [
+                    {
+                      "type": "string",
+                      "pattern": "^[0-9a-f]{32}$"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "details_count": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 9007199254740991
+                },
+                "details_digest": {
+                  "oneOf": [
+                    {
+                      "type": "string",
+                      "pattern": "^[0-9a-f]{32}$"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "indexes": {
+                  "type": "array",
+                  "items": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 4096
+                  }
+                },
+                "constraints": {
+                  "type": "array",
+                  "items": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 4096
+                  }
+                }
+              },
+              "required": [
+                "columns",
+                "row_count",
+                "id_digest",
+                "payload_digest",
+                "details_count",
+                "details_digest",
+                "indexes",
+                "constraints"
+              ],
+              "additionalProperties": false
+            },
+            "migration": {
+              "type": "object",
+              "properties": {
+                "outcome": {
+                  "enum": [
+                    "committed",
+                    "rolled_back"
+                  ]
+                },
+                "elapsed_ms": {
+                  "type": "number",
+                  "minimum": 0
+                },
+                "exit_code": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 9007199254740991
+                },
+                "expected_error_sqlstate": {
+                  "oneOf": [
+                    {
+                      "const": "22012"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                }
+              },
+              "required": [
+                "outcome",
+                "elapsed_ms",
+                "exit_code",
+                "expected_error_sqlstate"
+              ],
+              "additionalProperties": false
+            },
+            "clients": {
+              "type": "object",
+              "properties": {
+                "old": {
+                  "type": "boolean"
+                },
+                "new": {
+                  "type": "boolean"
+                }
+              },
+              "required": [
+                "old",
+                "new"
+              ],
+              "additionalProperties": false
+            },
+            "lock": {
+              "type": "object",
+              "properties": {
+                "budget_ms": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 60000
+                },
+                "hold_lower_ms": {
+                  "oneOf": [
+                    {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 9007199254740991
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "hold_upper_ms": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 9007199254740991
+                },
+                "wait_lower_ms": {
+                  "oneOf": [
+                    {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 9007199254740991
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "wait_upper_ms": {
+                  "oneOf": [
+                    {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 9007199254740991
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "held_samples": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 9007199254740991
+                }
+              },
+              "required": [
+                "budget_ms",
+                "hold_lower_ms",
+                "hold_upper_ms",
+                "wait_lower_ms",
+                "wait_upper_ms",
+                "held_samples"
+              ],
+              "additionalProperties": false
+            },
+            "workload": {
+              "type": "object",
+              "properties": {
+                "queries": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 9007199254740991
+                },
+                "errors": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 9007199254740991
+                },
+                "baseline_workers": {
+                  "type": "integer",
+                  "minimum": 1,
+                  "maximum": 4
+                },
+                "max_query_ms": {
+                  "type": "number",
+                  "minimum": 0
+                },
+                "lock_wait_samples": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 9007199254740991
+                },
+                "observed_wait_span_ms": {
+                  "oneOf": [
+                    {
+                      "type": "number",
+                      "minimum": 0
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                }
+              },
+              "required": [
+                "queries",
+                "errors",
+                "baseline_workers",
+                "max_query_ms",
+                "lock_wait_samples",
+                "observed_wait_span_ms"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "required": [
+            "scenario",
+            "postgres_version",
+            "image",
+            "fixture",
+            "before",
+            "after",
+            "migration",
+            "clients",
+            "lock",
+            "workload"
+          ],
+          "additionalProperties": false
+        },
+        "error": {
+          "type": "null"
+        }
+      },
+      "required": [
+        "schema_version",
+        "mode",
+        "status",
+        "findings",
+        "evidence",
+        "error"
+      ],
+      "additionalProperties": false
+    },
+    {
+      "type": "object",
+      "properties": {
+        "schema_version": {
+          "const": 1
+        },
+        "mode": {
+          "const": "rehearse"
+        },
+        "status": {
+          "const": "findings"
+        },
+        "findings": {
+          "type": "array",
+          "items": {
+            "oneOf": [
+              {
+                "type": "object",
+                "properties": {
+                  "code": {
+                    "const": "column_removed"
+                  },
+                  "column": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 256
+                  }
+                },
+                "required": [
+                  "code",
+                  "column"
+                ],
+                "additionalProperties": false
+              },
+              {
+                "type": "object",
+                "properties": {
+                  "code": {
+                    "const": "data_preservation_changed"
+                  },
+                  "field": {
+                    "enum": [
+                      "row_count",
+                      "id_digest",
+                      "payload_digest",
+                      "details_count",
+                      "details_digest"
+                    ]
+                  }
+                },
+                "required": [
+                  "code",
+                  "field"
+                ],
+                "additionalProperties": false
+              },
+              {
+                "type": "object",
+                "properties": {
+                  "code": {
+                    "const": "client_incompatible"
+                  },
+                  "client": {
+                    "enum": [
+                      "old",
+                      "new"
+                    ]
+                  }
+                },
+                "required": [
+                  "code",
+                  "client"
+                ],
+                "additionalProperties": false
+              },
+              {
+                "type": "object",
+                "properties": {
+                  "code": {
+                    "const": "query_latency_budget_exceeded"
+                  },
+                  "budget_ms": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 60000
+                  }
+                },
+                "required": [
+                  "code",
+                  "budget_ms"
+                ],
+                "additionalProperties": false
+              },
+              {
+                "type": "object",
+                "properties": {
+                  "code": {
+                    "const": "migration_failed"
+                  }
+                },
+                "required": [
+                  "code"
+                ],
+                "additionalProperties": false
+              },
+              {
+                "type": "object",
+                "properties": {
+                  "code": {
+                    "const": "workload_query_failed"
+                  }
+                },
+                "required": [
+                  "code"
+                ],
+                "additionalProperties": false
+              },
+              {
+                "type": "object",
+                "properties": {
+                  "code": {
+                    "const": "lock_contention_not_observed"
+                  }
+                },
+                "required": [
+                  "code"
+                ],
+                "additionalProperties": false
+              },
+              {
+                "type": "object",
+                "properties": {
+                  "code": {
+                    "const": "lock_measurement_incomplete"
+                  }
+                },
+                "required": [
+                  "code"
+                ],
+                "additionalProperties": false
+              },
+              {
+                "type": "object",
+                "properties": {
+                  "code": {
+                    "const": "lock_hold_budget_exceeded"
+                  }
+                },
+                "required": [
+                  "code"
+                ],
+                "additionalProperties": false
+              },
+              {
+                "type": "object",
+                "properties": {
+                  "code": {
+                    "const": "lock_hold_budget_uncertain"
+                  }
+                },
+                "required": [
+                  "code"
+                ],
+                "additionalProperties": false
+              }
+            ]
+          },
+          "minItems": 1
+        },
+        "evidence": {
+          "type": "object",
+          "properties": {
+            "scenario": {
+              "enum": [
+                "additive",
+                "destructive",
+                "index",
+                "foreign-key",
+                "constraint",
+                "data-change",
+                "rollback"
+              ]
+            },
+            "postgres_version": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 4096
+            },
+            "image": {
+              "type": "string",
+              "pattern": "^postgres@sha256:[0-9a-f]{64}$"
+            },
+            "fixture": {
+              "type": "object",
+              "properties": {
+                "rows": {
+                  "type": "integer",
+                  "minimum": 1,
+                  "maximum": 10000
+                },
+                "workers": {
+                  "type": "integer",
+                  "minimum": 1,
+                  "maximum": 4
+                },
+                "hold_ms": {
+                  "type": "integer",
+                  "minimum": 500,
+                  "maximum": 3000
+                },
+                "query_budget_ms": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 60000
+                },
+                "lock_budget_ms": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 60000
+                }
+              },
+              "required": [
+                "rows",
+                "workers",
+                "hold_ms",
+                "query_budget_ms",
+                "lock_budget_ms"
+              ],
+              "additionalProperties": false
+            },
+            "before": {
+              "type": "object",
+              "properties": {
+                "columns": {
+                  "type": "array",
+                  "items": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 4096
+                  }
+                },
+                "row_count": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 9007199254740991
+                },
+                "id_digest": {
+                  "oneOf": [
+                    {
+                      "type": "string",
+                      "pattern": "^[0-9a-f]{32}$"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "payload_digest": {
+                  "oneOf": [
+                    {
+                      "type": "string",
+                      "pattern": "^[0-9a-f]{32}$"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "details_count": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 9007199254740991
+                },
+                "details_digest": {
+                  "oneOf": [
+                    {
+                      "type": "string",
+                      "pattern": "^[0-9a-f]{32}$"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "indexes": {
+                  "type": "array",
+                  "items": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 4096
+                  }
+                },
+                "constraints": {
+                  "type": "array",
+                  "items": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 4096
+                  }
+                }
+              },
+              "required": [
+                "columns",
+                "row_count",
+                "id_digest",
+                "payload_digest",
+                "details_count",
+                "details_digest",
+                "indexes",
+                "constraints"
+              ],
+              "additionalProperties": false
+            },
+            "after": {
+              "type": "object",
+              "properties": {
+                "columns": {
+                  "type": "array",
+                  "items": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 4096
+                  }
+                },
+                "row_count": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 9007199254740991
+                },
+                "id_digest": {
+                  "oneOf": [
+                    {
+                      "type": "string",
+                      "pattern": "^[0-9a-f]{32}$"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "payload_digest": {
+                  "oneOf": [
+                    {
+                      "type": "string",
+                      "pattern": "^[0-9a-f]{32}$"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "details_count": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 9007199254740991
+                },
+                "details_digest": {
+                  "oneOf": [
+                    {
+                      "type": "string",
+                      "pattern": "^[0-9a-f]{32}$"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "indexes": {
+                  "type": "array",
+                  "items": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 4096
+                  }
+                },
+                "constraints": {
+                  "type": "array",
+                  "items": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 4096
+                  }
+                }
+              },
+              "required": [
+                "columns",
+                "row_count",
+                "id_digest",
+                "payload_digest",
+                "details_count",
+                "details_digest",
+                "indexes",
+                "constraints"
+              ],
+              "additionalProperties": false
+            },
+            "migration": {
+              "type": "object",
+              "properties": {
+                "outcome": {
+                  "enum": [
+                    "committed",
+                    "rolled_back"
+                  ]
+                },
+                "elapsed_ms": {
+                  "type": "number",
+                  "minimum": 0
+                },
+                "exit_code": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 9007199254740991
+                },
+                "expected_error_sqlstate": {
+                  "oneOf": [
+                    {
+                      "const": "22012"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                }
+              },
+              "required": [
+                "outcome",
+                "elapsed_ms",
+                "exit_code",
+                "expected_error_sqlstate"
+              ],
+              "additionalProperties": false
+            },
+            "clients": {
+              "type": "object",
+              "properties": {
+                "old": {
+                  "type": "boolean"
+                },
+                "new": {
+                  "type": "boolean"
+                }
+              },
+              "required": [
+                "old",
+                "new"
+              ],
+              "additionalProperties": false
+            },
+            "lock": {
+              "type": "object",
+              "properties": {
+                "budget_ms": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 60000
+                },
+                "hold_lower_ms": {
+                  "oneOf": [
+                    {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 9007199254740991
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "hold_upper_ms": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 9007199254740991
+                },
+                "wait_lower_ms": {
+                  "oneOf": [
+                    {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 9007199254740991
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "wait_upper_ms": {
+                  "oneOf": [
+                    {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 9007199254740991
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "held_samples": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 9007199254740991
+                }
+              },
+              "required": [
+                "budget_ms",
+                "hold_lower_ms",
+                "hold_upper_ms",
+                "wait_lower_ms",
+                "wait_upper_ms",
+                "held_samples"
+              ],
+              "additionalProperties": false
+            },
+            "workload": {
+              "type": "object",
+              "properties": {
+                "queries": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 9007199254740991
+                },
+                "errors": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 9007199254740991
+                },
+                "baseline_workers": {
+                  "type": "integer",
+                  "minimum": 1,
+                  "maximum": 4
+                },
+                "max_query_ms": {
+                  "type": "number",
+                  "minimum": 0
+                },
+                "lock_wait_samples": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 9007199254740991
+                },
+                "observed_wait_span_ms": {
+                  "oneOf": [
+                    {
+                      "type": "number",
+                      "minimum": 0
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                }
+              },
+              "required": [
+                "queries",
+                "errors",
+                "baseline_workers",
+                "max_query_ms",
+                "lock_wait_samples",
+                "observed_wait_span_ms"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "required": [
+            "scenario",
+            "postgres_version",
+            "image",
+            "fixture",
+            "before",
+            "after",
+            "migration",
+            "clients",
+            "lock",
+            "workload"
+          ],
+          "additionalProperties": false
+        },
+        "error": {
+          "type": "null"
+        }
+      },
+      "required": [
+        "schema_version",
+        "mode",
+        "status",
+        "findings",
+        "evidence",
+        "error"
+      ],
+      "additionalProperties": false
+    },
+    {
+      "type": "object",
+      "properties": {
+        "schema_version": {
+          "const": 1
+        },
+        "mode": {
+          "enum": [
+            "check",
+            "rehearse",
+            null
+          ]
+        },
+        "status": {
+          "const": "error"
+        },
+        "findings": {
+          "type": "array",
+          "maxItems": 0
+        },
+        "evidence": {
+          "type": "null"
+        },
+        "error": {
+          "type": "object",
+          "properties": {
+            "code": {
+              "enum": [
+                "invalid_arguments",
+                "input_io",
+                "input_too_large",
+                "duplicate_key",
+                "invalid_json",
+                "unsupported_version",
+                "invalid_request",
+                "execution_failed",
+                "export_failed",
+                "internal_error"
+              ]
+            }
+          },
+          "required": [
+            "code"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "required": [
+        "schema_version",
+        "mode",
+        "status",
+        "findings",
+        "evidence",
+        "error"
+      ],
+      "additionalProperties": false
+    }
+  ]
+}
