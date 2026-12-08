@@ -21,7 +21,7 @@ jobs:
       - name: Run live PostgreSQL acceptance
         env:
           SR_RUN_POSTGRES: '1'
-        run: python3 -m unittest discover -s tests -p 'test_rehearse.py' -v
+        run: python3 -m unittest discover -s tests -v
       - run: git show --format= --check HEAD
   supply-chain:
     name: Dependency and secret checks
