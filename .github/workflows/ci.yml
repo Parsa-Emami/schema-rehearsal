@@ -206,6 +206,8 @@ jobs:
     timeout-minutes: 10
     permissions:
       contents: read
+      issues: read
+      pull-requests: read
     steps:
       - uses: actions/checkout@93cb6efe18208431cddfb8368fd83d5badbf9bfd
         with:
@@ -233,5 +235,5 @@ jobs:
         with:
           name: maintenance-health
           path: ${{ runner.temp }}/sr-maintenance.json
-          if-no-files-found: warn
+          if-no-files-found: error
           retention-days: 30
