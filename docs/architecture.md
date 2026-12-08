@@ -9,3 +9,5 @@ The first integration planned for the product is described in [R07](../ROADMAP.m
 The experimental R07 adapter uses an explicitly acquired PostgreSQL image, a network-isolated disposable container and fixed synthetic SQL through psql. See [R07 rehearsal](r07-rehearsal.md) for measurement limitations and pending acceptance. The offline evaluator remains independent.
 
 R08 adds a local contract boundary through contracts.py, schema_api.py and schema_rehearsal.py. The bundled request/report schemas define version 1; both legacy entry points remain independent. No network API is introduced.
+
+R09 adds an optional static workspace under docs/workspace, with embedded v1 schemas verified against canonical contracts, local import and request export. It has no network execution endpoint. See [R09](r09-workspace.md) for pilot and security boundaries.
