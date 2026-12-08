@@ -46,6 +46,7 @@ jobs:
           python3 scripts/check_docs.py
           python3 scripts/release.py "$RELEASE_TAG"
           python3 scripts/verify_release.py dist --tag "$RELEASE_TAG" --commit "$(git rev-parse HEAD)"
+          docker run --rm --network none --cap-drop ALL --security-opt no-new-privileges --mount "type=bind,src=$PWD/dist/sbom.cdx.json,dst=/bom.json,readonly" cyclonedx/cyclonedx-cli@sha256:c9a9886988553e376c8d94e1db337e700c80e297b79fd4d21b915f693a8c8e9d validate --input-file /bom.json --input-format json --input-version v1_6 --fail-on-errors
   release:
     needs: preflight
     runs-on: ubuntu-24.04
