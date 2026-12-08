@@ -1,0 +1,8 @@
+{
+  "scenario": "additive",
+  "rows": 250,
+  "workers": 3,
+  "hold_ms": 2000,
+  "query_budget_ms": 10000,
+  "lock_budget_ms": 10000
+}
