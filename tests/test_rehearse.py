@@ -7,7 +7,8 @@ import unittest
 from pathlib import Path
 from unittest.mock import patch
 
-from rehearse import IMAGE, Sandbox, findings_for, load_fixture, diagnostic_sqlstate
+from rehearse import Sandbox, findings_for, load_fixture, diagnostic_sqlstate
+from runtime_image import resolve_runtime
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -47,8 +48,9 @@ class FindingsTests(unittest.TestCase):
         self.assertEqual({f["code"] for f in findings_for(report, 500)},
                          {"migration_failed", "lock_contention_not_observed"})
 
+    @patch("rehearse.resolve_runtime", return_value="sha256:" + "a" * 64)
     @patch("rehearse.run")
-    def test_sandbox_isolation_and_cleanup(self, run):
+    def test_sandbox_isolation_and_cleanup(self, run, resolve):
         run.return_value = subprocess.CompletedProcess([], 0, "", "")
         with Sandbox() as db:
             args = run.call_args_list[0].args[0]
@@ -57,15 +59,19 @@ class FindingsTests(unittest.TestCase):
             self.assertIn("--pull=never", args)
             self.assertIn("no-new-privileges", args)
             self.assertIn("--memory-swap", args)
-            self.assertIn("NET_RAW", args)
+            self.assertIn("ALL", args)
+            self.assertIn("70:70", args)
+            self.assertIn("--tmpfs", args)
+            self.assertEqual(args[-1], resolve.return_value)
             self.assertNotIn("--publish", args)
             self.assertNotIn("--volume", args)
             self.assertNotIn("--privileged", args)
             self.assertTrue(db.name.startswith("schema-rehearsal-"))
         self.assertEqual(run.call_args.args[0], ["docker", "rm", "-f", "-v", db.name])
 
+    @patch("rehearse.resolve_runtime", return_value="sha256:" + "a" * 64)
     @patch("rehearse.run")
-    def test_cleanup_after_startup_failure(self, run):
+    def test_cleanup_after_startup_failure(self, run, resolve):
         run.side_effect = [subprocess.CompletedProcess([], 1, "", ""),
                            subprocess.CompletedProcess([], 0, "", "")]
         with self.assertRaises(RuntimeError):
@@ -83,7 +89,7 @@ class PostgreSQLAcceptanceTests(unittest.TestCase):
                               capture_output=True, text=True, timeout=150)
         self.assertEqual(proc.returncode, expected_exit, proc.stdout + proc.stderr)
         report = json.loads(proc.stdout)
-        self.assertEqual(report["image"], IMAGE)
+        self.assertEqual(report["image"], resolve_runtime())
         lock = report["lock"]
         self.assertIsNotNone(lock["hold_lower_ms"])
         self.assertIsNotNone(lock["wait_lower_ms"])
