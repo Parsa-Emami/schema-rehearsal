@@ -28,7 +28,9 @@ def assess(document, expected_image=IMAGE, image_id=None):
                and isinstance(item.get("Packages"), list) and item["Packages"] for item in results):
         raise ValueError("missing OS package coverage")
     findings = {}
+    targets = {}
     for item in results:
+        target = item.get("Target")
         vulnerabilities = item.get("Vulnerabilities") or []
         if not isinstance(vulnerabilities, list):
             raise ValueError("invalid scan findings")
@@ -38,11 +40,14 @@ def assess(document, expected_image=IMAGE, image_id=None):
                 raise ValueError("invalid severity")
             key = (finding["VulnerabilityID"], finding["PkgName"], finding["InstalledVersion"], severity)
             findings[key] = {"id": key[0], "package": key[1], "installed": key[2], "severity": key[3]}
+            if severity in ("HIGH", "CRITICAL") and isinstance(target, str):
+                targets.setdefault(key, set()).add(target[:512])
     counts = {severity: sum(key[3] == severity for key in findings)
               for severity in ("UNKNOWN", "LOW", "MEDIUM", "HIGH", "CRITICAL")}
     return {"status": "blocked" if counts["HIGH"] or counts["CRITICAL"] else "no_high_or_critical_reported",
             "image": expected_image, "local_image_id": image_id, "counts": counts,
-            "blocking_findings": [findings[key] for key in sorted(findings) if key[3] in ("HIGH", "CRITICAL")]}
+            "blocking_findings": [findings[key] | {"scan_targets": sorted(targets.get(key, set()))}
+                                  for key in sorted(findings) if key[3] in ("HIGH", "CRITICAL")]}
 
 
 def main():
