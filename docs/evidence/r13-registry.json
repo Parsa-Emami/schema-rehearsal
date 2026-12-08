@@ -77,8 +77,10 @@
     },
     {
       "phase": "R13",
-      "status": "pending",
-      "remaining": "New archive CI, independent human acceptance and blocker closure."
+      "status": "hosted_checks_passed",
+      "remaining": "Linux/Windows/macOS offline and Linux live archive checks passed; independent human acceptance and blocker closure pending.",
+      "commit": "8f777e9b87e1524a32b42497c9b5c88b114474df",
+      "evidence": "https://github.com/Parsa-Emami/schema-rehearsal/actions/runs/47999696910"
     }
   ],
   "gates": [
