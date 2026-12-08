@@ -1,0 +1,149 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "SchemaRehearsal request v1",
+  "oneOf": [
+    {
+      "type": "object",
+      "properties": {
+        "schema_version": {
+          "const": 1
+        },
+        "mode": {
+          "const": "check"
+        },
+        "input": {
+          "type": "object",
+          "properties": {
+            "before": {
+              "type": "object",
+              "additionalProperties": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 256
+                },
+                "uniqueItems": true
+              }
+            },
+            "after": {
+              "type": "object",
+              "additionalProperties": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 256
+                },
+                "uniqueItems": true
+              }
+            },
+            "required_by_old_client": {
+              "type": "object",
+              "additionalProperties": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 256
+                },
+                "uniqueItems": true
+              }
+            },
+            "lock_ms": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 9007199254740991
+            },
+            "lock_budget_ms": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 9007199254740991
+            }
+          },
+          "required": [
+            "before",
+            "after",
+            "required_by_old_client",
+            "lock_ms",
+            "lock_budget_ms"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "required": [
+        "schema_version",
+        "mode",
+        "input"
+      ],
+      "additionalProperties": false
+    },
+    {
+      "type": "object",
+      "properties": {
+        "schema_version": {
+          "const": 1
+        },
+        "mode": {
+          "const": "rehearse"
+        },
+        "input": {
+          "type": "object",
+          "properties": {
+            "scenario": {
+              "enum": [
+                "additive",
+                "destructive",
+                "index",
+                "foreign-key",
+                "constraint",
+                "data-change",
+                "rollback"
+              ]
+            },
+            "rows": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 10000
+            },
+            "workers": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 4
+            },
+            "hold_ms": {
+              "type": "integer",
+              "minimum": 500,
+              "maximum": 3000
+            },
+            "query_budget_ms": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 60000
+            },
+            "lock_budget_ms": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 60000
+            }
+          },
+          "required": [
+            "scenario",
+            "rows",
+            "workers",
+            "hold_ms",
+            "query_budget_ms",
+            "lock_budget_ms"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "required": [
+        "schema_version",
+        "mode",
+        "input"
+      ],
+      "additionalProperties": false
+    }
+  ]
+}
