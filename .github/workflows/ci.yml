@@ -10,7 +10,7 @@ jobs:
   tests:
     name: Local tests
     runs-on: ubuntu-24.04
-    timeout-minutes: 10
+    timeout-minutes: 20
     steps:
       - uses: actions/checkout@93cb6efe18208431cddfb8368fd83d5badbf9bfd
         with:
@@ -22,6 +22,8 @@ jobs:
         env:
           SR_RUN_POSTGRES: '1'
         run: python3 -m unittest discover -s tests -v
+      - name: R12 measured synthetic benchmark corpus
+        run: python3 benchmark_suite.py run --mode all --iterations 20 --repetitions 3
       - name: Workspace contract and parser tests
         run: node --test tests/workspace.test.cjs
       - name: Workspace browser acceptance
