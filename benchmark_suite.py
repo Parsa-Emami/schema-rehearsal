@@ -13,7 +13,8 @@ from pathlib import Path
 
 from contracts import ContractError, read_document
 from engine import evaluate
-from rehearse import IMAGE, Sandbox, rehearse_in_sandbox, seed_sql
+from rehearse import Sandbox, rehearse_in_sandbox, seed_sql
+from runtime_image import resolve_runtime, BASE_IMAGE, recipe_sha256
 from schema_api import run_request
 from schema_rehearsal import Parser, encode, export_new
 
@@ -179,11 +180,14 @@ def live_trial(scenario, rows, workers):
             "workload_seconds": elapsed, "query_invocations": report["workload"]["queries"],
             "query_errors": report["workload"]["errors"], "lock": report["lock"],
             "lock_wait_samples": report["workload"]["lock_wait_samples"],
-            "postgres_version": report["postgres_version"], "status": report["status"], **counters}
+            "postgres_version": report["postgres_version"], "image": report["image"], "status": report["status"], **counters}
 
 
 def live_case(scenario, rows, workers, repetitions):
     trials = [live_trial(scenario, rows, workers) for _ in range(repetitions)]
+    image = trials[0]["image"]
+    if any(t["image"] != image for t in trials):
+        raise RuntimeError("runtime changed during benchmark")
     metrics = {}
     for key in ("startup_ms", "seed_ms", "rehearsal_ms", "cleanup_ms", "total_ms",
                 "migration_ms", "container_cpu_ms", "container_memory_peak_bytes"):
@@ -193,7 +197,7 @@ def live_case(scenario, rows, workers, repetitions):
     metrics["query_invocations_per_second"] = sum(t["query_invocations"] for t in trials) / sum(t["workload_seconds"] for t in trials)
     return {"id": f"live-{scenario}-{rows}-{workers}", "configuration": {"scenario": scenario,
             "rows": rows, "workers": workers, "hold_ms": HOLD_MS, "budget_ms": BUDGET_MS,
-            "repetitions": repetitions, "image": IMAGE}, "metrics": metrics, "trials": trials}
+            "repetitions": repetitions, "image": image, "base_image": BASE_IMAGE, "recipe_sha256": recipe_sha256()}, "metrics": metrics, "trials": trials}
 
 
 def collect(mode, iterations, repetitions, smoke):
