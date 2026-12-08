@@ -45,3 +45,13 @@ test("schema diff preserves order", () => {
   assert.deepEqual(SR.difference(["id", "payload"], ["id", "note"]),
     {added: ["note"], removed: ["payload"], retained: ["id"]});
 });
+
+test("R16 golden reports preserve v1 compatibility", () => {
+  const baseline = JSON.parse(fs.readFileSync(path.join(root, "tests/fixtures/r16-contract-baseline.json")));
+  for (const item of baseline.offline_cases) assert.equal(SR.validate(item.report, "report"), item.report);
+  const legacy = baseline.illustrative_live_report;
+  assert.equal(SR.validate(legacy, "report"), legacy);
+  const current = {...legacy, evidence: {...legacy.evidence, image: "sha256:" + "1".repeat(64)}};
+  assert.equal(SR.validate(current, "report"), current);
+  assert.throws(() => SR.validate({...current, evidence: {...current.evidence, image: "postgres:latest"}}, "report"));
+});
