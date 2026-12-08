@@ -21,3 +21,5 @@ R08 bounds file reads, rejects duplicate keys and invalid request structures bef
 R09 is a static client-side prototype with a restrictive CSP, bounded local file reads, duplicate-key rejection, text-only rendering and no telemetry or persistence. Imported reports are unauthenticated; use a trusted local origin for sensitive data. Browser and pilot acceptance remain pending.
 
 R10 uses bounded no-follow file reads, a numeric versioned filename allowlist, exact supported SQL matching and raw SHA-256 plan comparison before execution. Imported SQL is not forwarded to PostgreSQL. A trusted parent path and Docker host remain assumptions; hashes are not signatures. Native external tool execution and arbitrary SQL remain out of scope.
+
+R11 separates the bootstrap superuser, non-superuser schema owner and SELECT-only reader; adds container resource and privilege controls, regular-file and tree bounds, direct execution validation and raw evidence SHA-256 verification. See [R11 security review](r11-security-review.md) for limitations and pending external assurance.
