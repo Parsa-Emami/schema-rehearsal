@@ -76,6 +76,8 @@ jobs:
         with:
           persist-credentials: false
       - name: Scan pinned PostgreSQL image
+        env:
+          TRIVY_LIST_ALL_PKGS: 'true'
         uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25
         with:
           image-ref: postgres@sha256:5f667e716d3899b935aa34bea216fafc64aab6aa26636dae2db76881b526e614
