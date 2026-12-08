@@ -1,5 +1,13 @@
-## Change and roadmap criterion
+## Related issue and acceptance criterion
 
-## Verification commands and outcomes
+## Change and scope
 
-## Data, security and dependency impact
+## Verification (exact revision, commands and actual outcomes)
+
+## Unrun checks and limitations
+
+## Compatibility, data, security and dependency impact
+
+- [ ] Synthetic inputs only; no credentials or private data
+- [ ] Required tests and relevant docs updated
+- [ ] No unsupported release or independent acceptance claim
