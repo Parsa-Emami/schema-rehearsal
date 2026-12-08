@@ -1,0 +1,45 @@
+import hashlib
+import json
+import subprocess
+import sys
+import unittest
+from pathlib import Path
+from contracts import validate_report, upgrade_legacy
+from schema_api import run_request, exit_code
+
+ROOT = Path(__file__).resolve().parents[1]
+BASELINE = json.loads((ROOT / "tests/fixtures/r16-contract-baseline.json").read_text(encoding="utf-8"))
+
+
+class StableContractTests(unittest.TestCase):
+    def test_frozen_schema_bytes(self):
+        for name, expected in BASELINE["schema_git_blob_ids"].items():
+            data = (ROOT / "schemas" / name).read_text(encoding="utf-8").encode("utf-8")
+            # Git blob ID is a change detector, not an authenticity assertion.
+            actual = hashlib.sha1(("blob " + str(len(data)) + "\0").encode("ascii") + data, usedforsecurity=False).hexdigest()
+            self.assertEqual(actual, expected, "v1 schema changed; require explicit compatibility review")
+
+    def test_golden_offline_api_and_cli(self):
+        for item in BASELINE["offline_cases"]:
+            raw = ROOT / "examples" / item["fixture"]
+            request = upgrade_legacy(json.loads(raw.read_text(encoding="utf-8")), "check")
+            report = run_request(request)
+            self.assertEqual(report, item["report"])
+            self.assertEqual(exit_code(report), item["exit"])
+            import tempfile
+            with tempfile.TemporaryDirectory() as directory:
+                path = Path(directory) / "request.json"
+                path.write_text(json.dumps(request), encoding="utf-8")
+                result = subprocess.run([sys.executable, str(ROOT / "schema_rehearsal.py"), "run", str(path)],
+                                        capture_output=True, text=True, timeout=10)
+                self.assertEqual(result.returncode, item["exit"])
+                self.assertEqual(json.loads(result.stdout), report)
+
+    def test_prior_registry_and_current_local_image_reports(self):
+        report = BASELINE["illustrative_live_report"]
+        self.assertEqual(validate_report(report), report)
+        changed = report | {"evidence": report["evidence"] | {"image": "sha256:" + "1" * 64}}
+        self.assertEqual(validate_report(changed), changed)
+        for image in ("postgres:latest", "sha256:short", "sha256:" + "G" * 64):
+            with self.assertRaises(RuntimeError):
+                validate_report(report | {"evidence": report["evidence"] | {"image": image}})
