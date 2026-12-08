@@ -7,3 +7,5 @@ The repository uses synthetic fixtures at two boundaries. Unit tests call the ev
 The first integration planned for the product is described in [R07](../ROADMAP.md). Planned stack includes Java, Spring Boot, PostgreSQL, Testcontainers and OpenTelemetry. [ADR 0001](adr/0001-local-evidence.md) records the offline boundary for the proof of concept.
 
 The experimental R07 adapter uses an explicitly acquired PostgreSQL image, a network-isolated disposable container and fixed synthetic SQL through psql. See [R07 rehearsal](r07-rehearsal.md) for measurement limitations and pending acceptance. The offline evaluator remains independent.
+
+R08 adds a local contract boundary through contracts.py, schema_api.py and schema_rehearsal.py. The bundled request/report schemas define version 1; both legacy entry points remain independent. No network API is introduced.
