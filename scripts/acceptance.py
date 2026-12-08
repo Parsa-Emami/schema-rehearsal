@@ -44,8 +44,8 @@ def sha(path):
         return hashlib.file_digest(stream, "sha256").hexdigest()
 
 
-def verify_artifacts(directory):
-    archive = directory / (PREFIX + ".tar.gz")
+def verify_artifacts(directory, tag=TAG):
+    archive = directory / ("schema-rehearsal-" + tag + ".tar.gz")
     sbom = directory / "sbom.cdx.json"
     expected = {archive.name: sha(archive), sbom.name: sha(sbom)}
     actual = {}
@@ -59,20 +59,20 @@ def verify_artifacts(directory):
     bom = json.loads(sbom.read_text(encoding="utf-8"))
     require(bom["bomFormat"] == "CycloneDX" and bom["specVersion"] == "1.6",
             "unexpected SBOM format")
-    require(bom["metadata"]["component"]["version"] == TAG[1:], "SBOM version mismatch")
+    require(bom["metadata"]["component"]["version"] == tag[1:], "SBOM version mismatch")
     require(any(c["type"] == "container" and re.fullmatch(r"sha256:[0-9a-f]{64}", c["version"])
                 for c in bom["components"]), "missing pinned image inventory")
     return archive, expected
 
 
-def extract_archive(archive, destination):
+def extract_archive(archive, destination, prefix=PREFIX):
     # Do not trust archive paths, links or device entries.
     seen = set()
     total = 0
     with tarfile.open(archive, "r:gz") as tar:
         for member in tar:
             path = PurePosixPath(member.name)
-            require(not path.is_absolute() and path.parts and path.parts[0] == PREFIX
+            require(not path.is_absolute() and path.parts and path.parts[0] == prefix
                     and ".." not in path.parts and "\\" not in member.name
                     and ":" not in member.name, "unsafe archive path")
             key = str(path).casefold()
@@ -89,7 +89,7 @@ def extract_archive(archive, destination):
                 target.parent.mkdir(parents=True, exist_ok=True)
                 with tar.extractfile(member) as source, target.open("xb") as output:
                     output.write(source.read(member.size))
-    root = destination / PREFIX
+    root = destination / prefix
     for name in REQUIRED:
         require((root / name).is_file(), "missing archive member: " + name)
     require(not (root / ".git").exists(), "unexpected Git metadata")
