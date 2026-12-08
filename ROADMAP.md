@@ -25,7 +25,7 @@ The proof of concept uses Python's standard library and runs locally on syntheti
 | R13 | Independent testing | Hosted archive checks passed on Linux, Windows and macOS; independent human review pending | Have external users repeat the demo and confirm failure evidence from a clean checkout. |
 | R14 | Documentation | Hosted checks passed; Pages deployed and reachable | Publish setup, architecture, troubleshooting and versioned CLI documentation. Extend product documentation as R07 integrations land. |
 | R15 | Public beta | Merged main hosted acceptance and runtime scan passed; signed beta publication and independent acceptance pending | Publish an explicitly marked pre-stable release after reviewing CI, SBOM, signing verification and known limitations. |
-| R16 | Stable release | Planned | Close acceptance gaps, verify reproducible release artifacts and publish compatibility and maintenance policies. |
+| R16 | Stable release | Engineering candidate committed; CI, independent gates and publication pending | Close acceptance gaps, verify reproducible release artifacts and publish compatibility and maintenance policies. |
 | R17 | Community development | Planned | Triage public feedback and publish independently reproducible contribution tasks. |
 | R18 | Continuous maintenance | Planned | Review dependencies and CI on a recurring basis. Publish changelogs and document supported versions. |
 
@@ -54,7 +54,7 @@ The proof of concept uses Python's standard library and runs locally on syntheti
 | P1 | Synthetic demo and API documentation | examples/ and docs/cli.md; network API planned only if needed |
 | P1 | Changelog, semantic versioning and maintenance | CHANGELOG.md and CONTRIBUTING.md; release pending |
 
-See [R15 final acceptance evidence](docs/evidence/r15-main-acceptance.json) and [release runbook](docs/r15-final.md). R15 and R16 require a green hosted CI run, active rules, signed-artifact verification, documented installation and a product demo that satisfies R07. Record an evidence link and commit for each completed release gate.
+See [R15 final acceptance evidence](docs/evidence/r15-main-acceptance.json) and [release runbook](docs/r15-final.md). See [R16 readiness](docs/r16-stable-readiness.md) and [stable review ledger](docs/evidence/r16-stable-gates.json). R15 and R16 require a green hosted CI run, active rules, signed-artifact verification, documented installation and a product demo that satisfies R07. Record an evidence link and commit for each completed release gate.
 
 The bootstrap CI run and repository settings above were verified on 2026-11-25.
 The [baseline commit](https://github.com/Parsa-Emami/schema-rehearsal/commit/4b68a793447c36ad59f02329992732f7404959c9) contains the offline prototype.
