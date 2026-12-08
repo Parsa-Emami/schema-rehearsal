@@ -7,7 +7,7 @@ import unittest
 from pathlib import Path
 from unittest.mock import patch
 
-from rehearse import IMAGE, Sandbox, findings_for, load_fixture
+from rehearse import IMAGE, Sandbox, findings_for, load_fixture, diagnostic_sqlstate
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -20,6 +20,12 @@ class FindingsTests(unittest.TestCase):
                 "migration": {"outcome": "committed"},
                 "clients": {"old": True, "new": True},
                 "workload": {"errors": 0, "max_query_ms": 200, "lock_wait_samples": 2}}
+
+    def test_redacted_sqlstate(self):
+        result = subprocess.CompletedProcess([], 1, "", "ERROR:  23514: synthetic private detail")
+        self.assertEqual(diagnostic_sqlstate(result), "23514")
+        result = subprocess.CompletedProcess([], 1, "", "private detail")
+        self.assertEqual(diagnostic_sqlstate(result), "unknown")
 
     def test_clean(self):
         self.assertEqual(findings_for(self.report(), 200), [])
