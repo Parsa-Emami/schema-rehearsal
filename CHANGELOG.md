@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Cover removed-table column and old-client findings, deterministic ordering and the retained-table control without changing the v1 schemas (#14).
+
 - Add an offline proof of concept, synthetic fixtures and tests.
 - Add repository policies and a draft-release pipeline.
 

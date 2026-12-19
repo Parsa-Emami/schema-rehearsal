@@ -40,6 +40,10 @@ The bounded cycle suite (7–30 cycles, default 14) exercises all seven scenario
 
 The required CI compares 50-sample offline corpora of the immutable R15 baseline and current revision on the same runner, with a 50% relative threshold plus the existing absolute noise floor. It also requires a full live/offline benchmark with 20+ offline samples and 3+ live repetitions, bound to the checked-out commit and scanned image ID. Safety ceilings are offline core/API p95 500 ms, live total p95 20,000 ms and live query p95 8,000 ms. These deliberately generous engineering thresholds are not performance promises or baseline measurements. The actual reports and results are retained as CI artifacts; the independent controlled-host live comparison remains open.
 
+The offline stable-contract tests also cover an entire removed table with an old-client
+column requirement. They assert exact finding order for both column input orders and
+check that retaining the table produces no removal findings. The v1 schema identities remain frozen.
+
 ## Upgrade, rollback and support
 
 See [compatibility and maintenance policy](support-policy.md). Keep the previous verified archive and its runtime recipe, preserve original JSON reports, compare hashes from a trusted source and prepare the new runtime explicitly. No live rehearsal is a production migration; no automatic database upgrade or rollback of production data is supported. A rollback means restoring the previous verified application archive/recipe and rerunning synthetic acceptance in a new sandbox.

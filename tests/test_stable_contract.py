@@ -35,6 +35,33 @@ class StableContractTests(unittest.TestCase):
                 self.assertEqual(result.returncode, item["exit"])
                 self.assertEqual(json.loads(result.stdout), report)
 
+    def test_removed_table_keeps_column_and_old_client_findings_in_order(self):
+        expected = [
+            {"code": "column_removed", "table": "orders", "column": "id"},
+            {"code": "column_removed", "table": "orders", "column": "status"},
+            {"code": "old_client_column_missing", "table": "orders", "column": "status"},
+        ]
+        for columns in (["status", "id"], ["id", "status"]):
+            with self.subTest(columns=columns):
+                data = {
+                    "before": {"retained": ["id"], "orders": columns},
+                    "after": {"retained": ["id"]},
+                    "required_by_old_client": {"orders": ["status"], "retained": ["id"]},
+                    "lock_ms": 200,
+                    "lock_budget_ms": 200,
+                }
+                report = run_request(upgrade_legacy(data, "check"))
+                self.assertEqual(report["status"], "findings")
+                self.assertEqual(report["findings"], expected)
+                self.assertEqual(exit_code(report), 1)
+
+                # Keeping the same table and columns must not report either removal.
+                data["after"]["orders"] = columns
+                report = run_request(upgrade_legacy(data, "check"))
+                self.assertEqual(report["status"], "ok")
+                self.assertEqual(report["findings"], [])
+                self.assertEqual(exit_code(report), 0)
+
     def test_prior_registry_and_current_local_image_reports(self):
         report = BASELINE["illustrative_live_report"]
         self.assertEqual(validate_report(report), report)
