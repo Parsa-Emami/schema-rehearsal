@@ -75,3 +75,49 @@ class MaintenanceTests(unittest.TestCase):
         by_id = {item["id"]: item for item in items}
         self.assertIn("D01", by_id)
         self.assertIn("D02", by_id)
+
+
+class ReportReadbackTests(unittest.TestCase):
+    def setUp(self):
+        from datetime import datetime, timezone
+        from maintenance_health import run_identity
+        self.run = run_identity(724, 2, "schedule")
+        self.report = assess(CHECKS, SHA, SHA, REPO, [], []) | {"run": self.run}
+        self.now = datetime.now(timezone.utc)
+
+    def test_freshness_binding_and_counts(self):
+        from datetime import timedelta
+        from maintenance_health import verify_report
+        self.assertFalse(verify_report(self.report, SHA, self.run, self.now)["publication_authorized"])
+        for change in ({"run": self.run | {"attempt": 1}}, {"run": self.run | {"id": 725}},
+                       {"run": self.run | {"event": "push"}}, {"source_commit": "b"*40},
+                       {"observed_at_utc": (self.now + timedelta(minutes=1)).isoformat()},
+                       {"observed_at_utc": (self.now - timedelta(days=9)).isoformat()},
+                       {"checks": CHECKS | {"tests": "skipped"}}, {"publication_authorized": True},
+                       {"community": self.report["community"] | {"open_prs": 1}},
+                       {"releases": self.report["releases"] | {"published_total": 1}}):
+            with self.subTest(change=change), self.assertRaises(ValueError):
+                verify_report(self.report | change, SHA, self.run, self.now)
+
+    def test_cli_round_trip_exclusive_output_and_failed_check(self):
+        import subprocess
+        import sys
+        import tempfile
+        script = Path(__file__).resolve().parents[1] / "maintenance_health.py"
+        with tempfile.TemporaryDirectory() as temp:
+            cmd = [sys.executable, str(script), "--main", SHA, "--run-id", "724",
+                   "--attempt", "2", "--event", "workflow_dispatch"]
+            inputs = ["--source", SHA]
+            def invoke(*flags):
+                return subprocess.run(cmd + list(flags), cwd=temp, capture_output=True,
+                                      text=True, timeout=10)
+            for name, value in (("checks", CHECKS), ("repo", REPO), ("issues", []), ("releases", [])):
+                (Path(temp) / name).write_text(json.dumps(value), encoding="utf-8")
+                inputs.extend(["--" + name, name])
+            self.assertEqual(invoke(*inputs, "--output", "good").returncode, 0)
+            self.assertEqual(invoke(*inputs, "--output", "good").returncode, 2)
+            self.assertEqual(invoke("--verify-report", "good").returncode, 0)
+            self.assertEqual(invoke("--verify-report", "good", "--source", SHA).returncode, 2)
+            (Path(temp) / "checks").write_text(json.dumps(CHECKS | {"tests":"cancelled"}))
+            self.assertEqual(invoke(*inputs, "--output", "failed").returncode, 1)
+            self.assertEqual(invoke("--verify-report", "failed").returncode, 2)

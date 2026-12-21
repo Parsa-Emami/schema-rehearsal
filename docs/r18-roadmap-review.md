@@ -20,8 +20,8 @@ This is a maintainer engineering review, not independent certification. The orig
 | R14 | Documentation tests and Pages deployment passed | External onboarding feedback |
 | R15 | Signed-draft automation merged | Actual beta signing, verification and publication |
 | R16 | PR and main CI passed, engineering merged | All ten stable review gates; actual stable release |
-| R17 | Four starter issues created and community code committed | Final CI/merge and real independent participation |
-| R18 | Scheduled maintenance/reporting implementation | Final CI/merge and first real main scheduled or manual run |
+| R17 | Community tools merged in [R17](https://github.com/Parsa-Emami/schema-rehearsal/pull/16) | Real independent participation |
+| R18 | Weekly, push and manual maintenance reporting with offline artifact verification | Final CI/merge and first real main scheduled or manual run |
 
 The [R15 main acceptance record](evidence/r15-main-acceptance.json) and [R16 PR acceptance record](evidence/r16-pr-acceptance.json) describe exact observed revisions. [R16 main CI](https://github.com/Parsa-Emami/schema-rehearsal/actions/runs/48024584318) completed successfully. The [R17 baseline](evidence/r17-adoption-baseline.json) is public aggregate attention, not independent adoption. The [R13 registry](evidence/r13-registry.json) and [stable review ledger](evidence/r16-stable-gates.json) retain open acceptance conditions.
 

@@ -200,7 +200,7 @@ jobs:
 
   maintenance-report:
     name: Scheduled maintenance evidence
-    if: always() && github.ref == 'refs/heads/main' && (github.event_name == 'schedule' || github.event_name == 'workflow_dispatch')
+    if: always() && github.ref == 'refs/heads/main' && (github.event_name == 'schedule' || github.event_name == 'workflow_dispatch' || github.event_name == 'push')
     needs: [tests, archive-platforms, supply-chain]
     runs-on: ubuntu-24.04
     timeout-minutes: 10
@@ -228,7 +228,9 @@ jobs:
           gh api --paginate --slurp "repos/$GITHUB_REPOSITORY/releases?per_page=100" | jq 'add // [] | map({id,tag_name,draft,prerelease})' > "$tmp/releases.json"
           current=$(gh api "repos/$GITHUB_REPOSITORY/branches/main" --jq .commit.sha)
           test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
-          python3 maintenance_health.py --checks "$tmp/checks.json" --source "$GITHUB_SHA" --main "$current" --repo "$tmp/repo.json" --issues "$tmp/issues.json" --releases "$tmp/releases.json" --output "$RUNNER_TEMP/sr-maintenance.json" | tee -a "$GITHUB_STEP_SUMMARY"
+          identity=(--run-id "$GITHUB_RUN_ID" --attempt "$GITHUB_RUN_ATTEMPT" --event "$GITHUB_EVENT_NAME")
+          python3 maintenance_health.py "${identity[@]}" --checks "$tmp/checks.json" --source "$GITHUB_SHA" --main "$current" --repo "$tmp/repo.json" --issues "$tmp/issues.json" --releases "$tmp/releases.json" --output "$RUNNER_TEMP/sr-maintenance.json" | tee -a "$GITHUB_STEP_SUMMARY"
+          python3 maintenance_health.py "${identity[@]}" --verify-report "$RUNNER_TEMP/sr-maintenance.json" --main "$(gh api "repos/$GITHUB_REPOSITORY/branches/main" --jq .commit.sha)"
       - name: Retain aggregate maintenance report
         if: always()
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02

@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Bind R18 maintenance reports to the run, attempt, event and main revision. Reconcile retained reports against the weekly reporting window and aggregate counts.
+
 - Add an offline proof of concept, synthetic fixtures and tests.
 - Add repository policies and a draft-release pipeline.
 

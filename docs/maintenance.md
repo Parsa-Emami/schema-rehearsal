@@ -33,3 +33,14 @@ Follow [support policy](support-policy.md). No stable line or LTS version exists
 ## Operational handoff
 
 The [technical debt registry](evidence/r18-technical-debt.json) and [roadmap review](r18-roadmap-review.md) remain open until evidence closes each item. A new maintainer needs repository access, documented branch protection, the synthetic local fallback, access to private security reporting, and explicit release authorization. Verify all controls after ownership changes. Do not store tokens or passwords in Git or reports. Retain important release and independent acceptance evidence separately from expiring CI artifacts. Re-run the [developer checks](development.md), inspect the runtime and release runbooks, then execute a scheduled or manual main CI. Only an observed successful run is operational acceptance.
+
+## Recheck a downloaded report
+
+Main pushes also exercise the read-only collector. Each run reads back its report against a second observation of main. For a weekly or manual acceptance check, download the artifact from the successful main run. Look up the current main SHA, run ID, attempt and event independently in Actions.
+
+```sh
+python3 maintenance_health.py --verify-report sr-maintenance.json \
+  --main "$MAIN_SHA" --run-id "$RUN_ID" --attempt "$ATTEMPT" --event "$EVENT"
+```
+
+Select the actual event (`schedule`, `workflow_dispatch` or `push`). The offline check requires matching identities, all three successful jobs, reconciled issue and release totals, and a UTC observation within eight days (one weekly interval plus one day for scheduling delay). An old, future, incomplete, mismatched or unsuccessful report exits 2. Recheck the GitHub run and artifact origin separately. This consistency check cannot authenticate a supplied JSON file, grant release permission, or turn a push run into evidence of scheduled execution.
