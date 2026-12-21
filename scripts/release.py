@@ -7,11 +7,20 @@ import re
 import shutil
 import subprocess
 import sys
+import uuid
 from pathlib import Path
 
 
 def valid_tag(tag):
     return bool(re.fullmatch(r"v(?:0|[1-9][0-9]*)\.(?:0|[1-9][0-9]*)\.(?:0|[1-9][0-9]*)(?:-(?:beta|rc)\.[1-9][0-9]*)?", tag))
+
+
+def sbom_serial(bom, archive_sha256):
+    """Name this inventory and its exact archive without adding build-time randomness."""
+    inventory = {k: v for k, v in bom.items() if k != "serialNumber"}
+    canonical = json.dumps(inventory, sort_keys=True, separators=(",", ":"), allow_nan=False)
+    identity = "https://github.com/Parsa-Emami/schema-rehearsal/sbom/" + archive_sha256 + "/" + canonical
+    return uuid.uuid5(uuid.NAMESPACE_URL, identity).urn
 
 
 def main():
@@ -60,13 +69,15 @@ def main():
            "dependencies": [{"ref": name, "dependsOn": [IMAGE]}]}
     # The external image is not a bundled dependency and its inventory is incomplete.
     bom["compositions"] = [{"aggregate": "incomplete", "assemblies": [IMAGE]}]
+    with archive.open("rb") as stream:
+        archive_digest = hashlib.file_digest(stream, "sha256").hexdigest()
+    # actions/attest requires this field even when schema validation accepts its absence.
+    bom["serialNumber"] = sbom_serial(bom, archive_digest)
     sbom = target / "sbom.cdx.json"
     sbom.write_text(json.dumps(bom, indent=2) + "\n", encoding="utf-8")
     with (target / "SHA256SUMS").open("w", encoding="ascii") as checksums:
-        for artifact in (archive, sbom):
-            with artifact.open("rb") as stream:
-                digest = hashlib.file_digest(stream, "sha256").hexdigest()
-            checksums.write(f"{digest}  {artifact.name}\n")
+        checksums.write(f"{archive_digest}  {archive.name}\n")
+        checksums.write(f"{hashlib.sha256(sbom.read_bytes()).hexdigest()}  {sbom.name}\n")
     if output_path := os.environ.get("GITHUB_OUTPUT"):
         with Path(output_path).open("a", encoding="utf-8") as output:
             print(f"archive={archive.as_posix()}", file=output)

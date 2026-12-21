@@ -11,6 +11,8 @@ python3 scripts/acceptance.py
 
 The first command builds dist/schema-rehearsal-v0.0.0.tar.gz, dist/sbom.cdx.json and dist/SHA256SUMS. The second builds a separate test archive and verifies it in a temporary directory. v0.0.0 is a test-only example, not a published release version.
 
+The CycloneDX serial number is a UUIDv5 URN computed from the archive SHA-256 and canonical inventory without the serial field. It stays stable across identical builds. The archive checker rejects stale or missing serials even when the checksums were regenerated. The serial is an identifier only. The release job also verifies the signature and compares the entire signed predicate with the shipped inventory before creating a tag.
+
 ## Verify a candidate
 
 For an actual release, obtain the archive, SHA256SUMS and SBOM from its official GitHub release page. Check the expected SHA-256 independently; on Linux, from the download directory:
@@ -23,7 +25,8 @@ Use GitHub CLI attestation verification for the actual archive, replacing VERSIO
 
 ```sh
 gh attestation verify schema-rehearsal-VERSION.tar.gz --repo Parsa-Emami/schema-rehearsal --signer-workflow Parsa-Emami/schema-rehearsal/.github/workflows/release.yml --source-digest COMMIT --deny-self-hosted-runners
-gh attestation verify schema-rehearsal-VERSION.tar.gz --repo Parsa-Emami/schema-rehearsal --predicate-type https://cyclonedx.org/bom
+gh attestation verify schema-rehearsal-VERSION.tar.gz --repo Parsa-Emami/schema-rehearsal --signer-workflow Parsa-Emami/schema-rehearsal/.github/workflows/release.yml --source-digest COMMIT --deny-self-hosted-runners --predicate-type https://cyclonedx.org/bom --format json > verified-bom.json
+jq -e --slurpfile expected sbom.cdx.json '($expected | length) == 1 and any(.[]; .verificationResult.statement.predicate == $expected[0])' verified-bom.json
 ```
 
 The attestation steps require network access and an installed, appropriately authenticated GitHub CLI. Confirm the repository, source revision, workflow identity, predicate, subject digest and SBOM correspondence. A checksum from the same untrusted source is not authenticity. The SBOM includes the pinned external PostgreSQL image, not its complete package inventory. Obtain a separate image SBOM, current vulnerability scan and provenance evidence.
