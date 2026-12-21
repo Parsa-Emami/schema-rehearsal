@@ -108,7 +108,10 @@ jobs:
           SOURCE_SHA: ${{ needs.preflight.outputs.source }}
         run: |
           gh attestation verify "$ARCHIVE" --repo "$GITHUB_REPOSITORY" --signer-workflow "$GITHUB_REPOSITORY/.github/workflows/release.yml" --source-digest "$SOURCE_SHA" --deny-self-hosted-runners
-          gh attestation verify "$ARCHIVE" --repo "$GITHUB_REPOSITORY" --signer-workflow "$GITHUB_REPOSITORY/.github/workflows/release.yml" --source-digest "$SOURCE_SHA" --deny-self-hosted-runners --predicate-type https://cyclonedx.org/bom
+          gh attestation verify "$ARCHIVE" --repo "$GITHUB_REPOSITORY" --signer-workflow "$GITHUB_REPOSITORY/.github/workflows/release.yml" --source-digest "$SOURCE_SHA" --deny-self-hosted-runners --predicate-type https://cyclonedx.org/bom --format json > "$RUNNER_TEMP/verified-bom.json"
+          jq -e --slurpfile expected dist/sbom.cdx.json \
+            '($expected | length) == 1 and any(.[]; .verificationResult.statement.predicate == $expected[0])' \
+            "$RUNNER_TEMP/verified-bom.json"
       - name: Create draft prerelease only
         env:
           GH_TOKEN: ${{ github.token }}

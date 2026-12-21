@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Add a reproducible CycloneDX serial number bound to the source archive and inventory. Compare the signed SBOM predicate with the candidate before creating a tag.
 - Bind R18 maintenance reports to the run, attempt, event and main revision. Reconcile retained reports against the weekly reporting window and aggregate counts.
 
 - Add an offline proof of concept, synthetic fixtures and tests.

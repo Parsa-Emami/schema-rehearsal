@@ -5,6 +5,7 @@ import json
 import os
 import platform
 import re
+import runpy
 import subprocess
 import sys
 import tarfile
@@ -13,6 +14,7 @@ import time
 from pathlib import Path, PurePosixPath
 
 ROOT = Path(__file__).resolve().parents[1]
+SBOM_SERIAL = runpy.run_path(str(ROOT / "scripts/release.py"))["sbom_serial"]
 TAG = "v0.0.0"
 PREFIX = "schema-rehearsal-" + TAG
 REQUIRED = ("schema_rehearsal.py", "check.py", "rehearse.py", "migration_adapter.py",
@@ -60,6 +62,8 @@ def verify_artifacts(directory, tag=TAG):
     bom = json.loads(sbom.read_text(encoding="utf-8"))
     require(bom["bomFormat"] == "CycloneDX" and bom["specVersion"] == "1.6",
             "unexpected SBOM format")
+    require(bom.get("serialNumber") == SBOM_SERIAL(bom, expected[archive.name]),
+            "missing or inconsistent SBOM serial number")
     require(bom["metadata"]["component"]["version"] == tag[1:], "SBOM version mismatch")
     require(any(c["type"] == "container" and re.fullmatch(r"sha256:[0-9a-f]{64}", c["version"])
                 for c in bom["components"]), "missing pinned image inventory")
