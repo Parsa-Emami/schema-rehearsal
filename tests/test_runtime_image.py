@@ -35,3 +35,22 @@ class RuntimeIdentityTests(unittest.TestCase):
                 with self.assertRaises(RuntimeError):
                     resolve_runtime()
                 run.assert_not_called()
+
+    def test_reviewed_offline_updates_cover_both_platforms(self):
+        from runtime_image import RECIPE
+        import re
+        recipe = RECIPE.read_text(encoding="utf-8")
+        rows = [line for line in recipe.splitlines() if line.startswith("ADD ")]
+        expected = {(arch, package) for arch in ("x86_64", "aarch64")
+                    for package in ("busybox-1.38.0-r13", "busybox-binsh-1.38.0-r13",
+                                    "ssl_client-1.38.0-r13", "krb5-libs-1.22.5-r0")}
+        self.assertEqual(len(rows), len(expected))
+        for row in rows:
+            match = re.fullmatch(r"ADD --checksum=sha256:[a-f0-9]{64} https://dl-cdn\.alpinelinux\.org/"
+                                 r"alpine/v3\.25/main/(x86_64|aarch64)/([^/ ]+)\.apk /\1/", row)
+            self.assertIsNotNone(match)
+            expected.remove(match.groups())
+        self.assertFalse(expected)
+        self.assertIn("apk --no-network", recipe)
+        self.assertNotIn("--allow-untrusted", recipe)
+        self.assertIn("from=security-updates,target=/updates,ro", recipe)
