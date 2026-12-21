@@ -4,7 +4,7 @@
 
 SchemaRehearsal evaluates migration evidence locally and runs fixed synthetic PostgreSQL experiments in disposable containers. It helps database and backend engineers explore schema changes, data preservation, old-client compatibility and lock observations.
 
-**Development status:** experimental, not a stable release. R07–R15 engineering changes merged; main hosted acceptance and runtime scan passed on the recorded revision; independent human acceptance, external provenance review and signed beta publication remain open. R16 engineering merged after passing all PR checks; main acceptance and independent publication gates are separate. R17 community infrastructure is in development; no stable release is claimed. See the [roadmap](ROADMAP.md) and [evidence registry](docs/evidence/r13-registry.json). See the [R15 final acceptance record](docs/evidence/r15-main-acceptance.json) for the exact tested revision.
+**Development status:** experimental, not a stable release. R07–R15 engineering changes merged; main hosted acceptance and runtime scan passed on the recorded revision; independent human acceptance, external provenance review and signed beta publication remain open. R16 engineering merged after passing all PR checks; main acceptance and independent publication gates are separate. R17 community infrastructure and R18 maintenance engineering are in development; no stable release is claimed. See the [roadmap](ROADMAP.md) and [evidence registry](docs/evidence/r13-registry.json). See the [R15 final acceptance record](docs/evidence/r15-main-acceptance.json) for the exact tested revision.
 
 ## Quickstart
 
@@ -56,7 +56,7 @@ No arbitrary SQL, production connections, full Flyway/Liquibase/Atlas runtime, H
 
 ## Contribute
 
-Start with the [community guide](docs/community.md), [starter issues](docs/contribution-tasks.md), or [first-evidence tutorial](docs/tutorial-first-evidence.md). See the [adoption measurement protocol](docs/adoption-metrics.md).
+Start with the [community guide](docs/community.md), [starter issues](docs/contribution-tasks.md), or [first-evidence tutorial](docs/tutorial-first-evidence.md). See the [adoption measurement protocol](docs/adoption-metrics.md) and [maintenance handbook](docs/maintenance.md).
 
 Run `python3 -m unittest discover -s tests -v` and follow the [developer guide](docs/development.md). See [contributing](CONTRIBUTING.md), [engineering rules](RULES.md) and [security reporting](SECURITY.md). Use synthetic data and disclose unsupported or untested paths.
 

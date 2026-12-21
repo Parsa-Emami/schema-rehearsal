@@ -47,3 +47,9 @@ Exit 0 means no findings, 1 means findings, 2 means execution failure or invalid
 ## Acceptance
 
 The previous R07 CI run passed all three live scenarios and supply-chain checks; its whitespace check failed on an extra blank line in this document. R07B removes that line, pins the image and extends the mandatory acceptance suite. [R07B hosted tests passed](https://github.com/Parsa-Emami/schema-rehearsal/actions/runs/47993254243). Image security review and broader independent acceptance remain R11/R13 release gates.
+
+## Runtime update on 2026-12-21
+
+The [R18 scan](https://github.com/Parsa-Emami/schema-rehearsal/actions/runs/50766011605/job/156656790877) rejected the old executable filesystem. Alpine's [3.25 security database](https://secdb.alpinelinux.org/v3.25/main.json) lists fixes for CVE-2026-124747 in BusyBox 1.38.0-r12 and CVE-2026-137717 in Kerberos 1.22.4-r0. The recipe pins the retrieved BusyBox family 1.38.0-r13 (GPL-2.0-only) and krb5-libs 1.22.5-r0 (MIT) for x86_64 and aarch64. See the [Alpine package sources](https://gitlab.alpinelinux.org/alpine/aports/-/tree/3.25-stable/main).
+
+Use BuildKit with Dockerfile 1.6 or newer. Preparation needs the official base and Alpine CDN. Fetches are digest-pinned, and installation uses the base's APK trust store and no network. Only the matching architecture is installed. A missing or altered input stops preparation. Refresh pins through a reviewed change if the mirror rotates packages. Rebuild before running. The recipe digest changes the local identity and SBOM. CI scans the prepared filesystem on its native platform. Other architectures and inherited layers need separate review.

@@ -27,7 +27,7 @@ The proof of concept uses Python's standard library and runs locally on syntheti
 | R15 | Public beta | Merged main hosted acceptance and runtime scan passed; signed beta publication and independent acceptance pending | Publish an explicitly marked pre-stable release after reviewing CI, SBOM, signing verification and known limitations. |
 | R16 | Stable release | Corrected PR CI passed; engineering merged; independent gates and publication pending | Close acceptance gaps, verify reproducible release artifacts and publish compatibility and maintenance policies. |
 | R17 | Community development | Starter issues and community infrastructure committed; CI and independent participation pending | Triage public feedback and publish independently reproducible contribution tasks. |
-| R18 | Continuous maintenance | Planned | Review dependencies and CI on a recurring basis. Publish changelogs and document supported versions. |
+| R18 | Continuous maintenance | Scheduled maintenance and evidence reporting implemented; CI, merge and first main run pending | Review dependencies and CI on a recurring basis. Publish changelogs and document supported versions. |
 
 ## Open-source release checklist
 
@@ -58,3 +58,5 @@ See [R15 final acceptance evidence](docs/evidence/r15-main-acceptance.json) and 
 
 The bootstrap CI run and repository settings above were verified on 2026-11-25.
 The [baseline commit](https://github.com/Parsa-Emami/schema-rehearsal/commit/4b68a793447c36ad59f02329992732f7404959c9) contains the offline prototype.
+
+See the [R18 final roadmap review](docs/r18-roadmap-review.md), [maintenance handbook](docs/maintenance.md) and [technical debt registry](docs/evidence/r18-technical-debt.json). Scheduled checks are not independent acceptance or release authorization.
