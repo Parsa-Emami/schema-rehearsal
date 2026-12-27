@@ -2,6 +2,7 @@ import hashlib
 import json
 import subprocess
 import sys
+import tempfile
 import unittest
 from pathlib import Path
 from contracts import validate_report, upgrade_legacy
@@ -26,14 +27,47 @@ class StableContractTests(unittest.TestCase):
             report = run_request(request)
             self.assertEqual(report, item["report"])
             self.assertEqual(exit_code(report), item["exit"])
-            import tempfile
-            with tempfile.TemporaryDirectory() as directory:
-                path = Path(directory) / "request.json"
-                path.write_text(json.dumps(request), encoding="utf-8")
-                result = subprocess.run([sys.executable, str(ROOT / "schema_rehearsal.py"), "run", str(path)],
-                                        capture_output=True, text=True, timeout=10)
-                self.assertEqual(result.returncode, item["exit"])
-                self.assertEqual(json.loads(result.stdout), report)
+            self.assert_cli_matches(request, report, item["exit"])
+
+    def assert_cli_matches(self, request, report, expected_exit):
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory) / "request.json"
+            path.write_text(json.dumps(request), encoding="utf-8")
+            result = subprocess.run([sys.executable, str(ROOT / "schema_rehearsal.py"), "run", str(path)],
+                                    capture_output=True, text=True, timeout=10)
+            self.assertEqual(result.returncode, expected_exit, result.stderr)
+            self.assertEqual(json.loads(result.stdout), report)
+
+    def test_removed_table_keeps_column_and_old_client_findings_in_order(self):
+        expected = [
+            {"code": "column_removed", "table": "orders", "column": "id"},
+            {"code": "column_removed", "table": "orders", "column": "status"},
+            {"code": "old_client_column_missing", "table": "orders", "column": "status"},
+        ]
+        for columns in (["status", "id"], ["id", "status"]):
+            with self.subTest(columns=columns):
+                data = {
+                    "before": {"retained": ["id"], "orders": columns},
+                    "after": {"retained": ["id"]},
+                    "required_by_old_client": {"orders": ["status"], "retained": ["id"]},
+                    "lock_ms": 200,
+                    "lock_budget_ms": 200,
+                }
+                request = upgrade_legacy(data, "check")
+                report = run_request(request)
+                self.assertEqual(report["status"], "findings")
+                self.assertEqual(report["findings"], expected)
+                self.assertEqual(exit_code(report), 1)
+                self.assert_cli_matches(request, report, 1)
+
+                # Keeping the same table and columns must not report either removal.
+                data["after"]["orders"] = columns
+                request = upgrade_legacy(data, "check")
+                report = run_request(request)
+                self.assertEqual(report["status"], "ok")
+                self.assertEqual(report["findings"], [])
+                self.assertEqual(exit_code(report), 0)
+                self.assert_cli_matches(request, report, 0)
 
     def test_prior_registry_and_current_local_image_reports(self):
         report = BASELINE["illustrative_live_report"]
