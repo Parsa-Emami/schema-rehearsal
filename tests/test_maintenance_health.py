@@ -19,7 +19,7 @@ class MaintenanceTests(unittest.TestCase):
         self.assertFalse(result["release_artifacts_verified"])
 
     def test_failed_cancelled_skipped_or_stale_requires_attention(self):
-        for state in ("failure", "cancelled", "skipped"):
+        for state in ("failure", "cancelled", "skipped", "abandoned"):
             result = assess(CHECKS | {"tests": state}, SHA, SHA, REPO, [], [])
             self.assertEqual(result["status"], "attention_required")
         self.assertEqual(assess(CHECKS, SHA, "b" * 40, REPO, [], [])["status"], "attention_required")
@@ -121,3 +121,10 @@ class ReportReadbackTests(unittest.TestCase):
             (Path(temp) / "checks").write_text(json.dumps(CHECKS | {"tests":"cancelled"}))
             self.assertEqual(invoke(*inputs, "--output", "failed").returncode, 1)
             self.assertEqual(invoke("--verify-report", "failed").returncode, 2)
+            (Path(temp) / "checks").write_text(json.dumps(CHECKS | {"archive-platforms": "abandoned"}))
+            self.assertEqual(invoke(*inputs, "--output", "no-runner").returncode, 1)
+            report = json.loads((Path(temp) / "no-runner").read_text())
+            self.assertEqual(report["checks"]["archive-platforms"], "abandoned")
+            self.assertEqual(report["status"], "attention_required")
+            self.assertIs(report["publication_authorized"], False)
+            self.assertEqual(invoke("--verify-report", "no-runner").returncode, 2)

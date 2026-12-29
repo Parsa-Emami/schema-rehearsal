@@ -1,5 +1,13 @@
 # Maintenance operating handbook (R18)
 
+## Abandoned runner assignments
+
+GitHub can report an archive matrix as `abandoned` when a runner never
+starts, as observed in [run 52514580236](https://github.com/Parsa-Emami/schema-rehearsal/actions/runs/52514580236/job/162477068353).
+Preserve the outcome in the aggregate report. The collector returns exit
+1 and verification refuses this evidence. Retry the affected runner and
+check all dependent jobs on the same commit before preparing a draft.
+
 ## Current release status
 
 No published release was returned by the public GitHub Releases API on 2026-12-08; no tag was returned by the matching-refs query. R15 draft-only beta automation is merged; stable publication is disabled. This is a point-in-time observation, not a substitute for checking [Releases](https://github.com/Parsa-Emami/schema-rehearsal/releases). R16 main CI passed at 24e1dcd57659df095e36c512d5930dbe27eb0884 ([CI](https://github.com/Parsa-Emami/schema-rehearsal/actions/runs/48024584318)). R17 and R18 acceptance require their own evidence.

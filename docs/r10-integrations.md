@@ -43,9 +43,49 @@ The required CI suite covers numeric ordering, raw checksums, unsupported input,
 | Tool / format | Status |
 | --- | --- |
 | Flyway-style integer-versioned SQL | Restricted native adapter implemented |
-| Flyway runtime / history | Not integrated |
+| Flyway runtime / history | Separate reference test only |
 | Liquibase changelog | Not integrated |
 | Atlas migration directories | Not integrated |
 | Arbitrary PostgreSQL SQL | Not supported |
 
 These boundaries are deliberate until R11 security review and R02/R03 comparison and discovery establish the next useful integration. A full Flyway or Liquibase runtime adapter requires separate dependency, image and execution acceptance.
+
+## Reproduce the native comparison
+
+The optional [reference job](../.github/workflows/native-reference.yml)
+uses Flyway Community 11.7.2 and PostgreSQL in an isolated loopback lab.
+On a disposable Linux host with JDK 21 and PostgreSQL server tools on PATH,
+run `python3 -B tests/reference/compare_native.py` as an unprivileged user.
+The script accepts no database URL, migration path or credentials. It
+validates the three checked-in plans, copies only the verified SQL files,
+generates a temporary password and destroys the test cluster after use.
+It requires outbound HTTPS to Maven Central and OSV. The job has read-only
+permissions, no paid provider, and no external database. The optional
+`--offline` mode requires the same locked jars in the local Maven cache
+and explicitly reports no fresh advisory check.
+
+| Fixture | Flyway history and database assertions | Rehearsal contract |
+| --- | --- | --- |
+| pass | Two successful SQL steps, note column and payload index, old query succeeds | Both steps pass |
+| finding | Both DDL statements commit, payload is absent, SQLSTATE 42703 for the old query | A compatibility finding stops the plan after the first step |
+| rollback | Division by zero produces SQLSTATE 22012. Only the first SQL step persists and the index survives | Prior commit survives the second step's rollback |
+
+The version-zero baseline records the seeded schema. It is excluded from
+the SQL history count. The [installed reference](../tests/reference/Reference.java)
+uses the actual migration library. The production adapter continues to use
+the bounded native Python implementation and the regular CI suite tests
+its own live behavior. Neither reference parity nor a successful Flyway
+migration certifies application compatibility.
+
+The [test lock](../tests/reference/flyway-lock.json) pins eight jars and their
+licenses. Flyway and Jackson use Apache-2.0, the PostgreSQL JDBC driver uses
+BSD-2-Clause. Preserve the embedded license and attribution files, including
+the JDBC authentication libraries and Jackson number parsers. The test
+downloads and hashes the jars in a temporary directory. No jar is shipped
+in the source release. The CI advisory query covers the eight coordinates,
+not every embedded library, the OS or the PostgreSQL distribution.
+
+The [first hosted comparison](https://github.com/Parsa-Emami/schema-rehearsal/actions/runs/52517444123/job/162478112372)
+ran with JDK 21 and PostgreSQL 16.16. All three cases matched the table,
+the OSV query checked all eight coordinates, and the temporary cluster was
+removed. This evidence covers that specific revision and reference set.

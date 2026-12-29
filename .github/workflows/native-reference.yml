@@ -1,0 +1,39 @@
+name: Restricted migration reference
+on:
+  pull_request:
+    paths:
+      - 'tests/reference/**'
+      - 'examples/migrations/**'
+      - 'migration_adapter.py'
+      - 'docs/r10-integrations.md'
+      - 'rehearse.py'
+      - '.github/workflows/native-reference.yml'
+  push:
+    branches: [main]
+    paths:
+      - 'tests/reference/**'
+      - 'examples/migrations/**'
+      - 'migration_adapter.py'
+      - 'docs/r10-integrations.md'
+      - 'rehearse.py'
+      - '.github/workflows/native-reference.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  reference:
+    name: Validate Flyway history and old-client behavior
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@93cb6efe18208431cddfb8368fd83d5badbf9bfd
+        with:
+          persist-credentials: false
+      - name: Compare the three synthetic fixtures using a temporary server
+        run: |
+          set -euo pipefail
+          export PATH="$JAVA_HOME_21_X64/bin:/usr/lib/postgresql/16/bin:$PATH"
+          java -version
+          javac -version
+          postgres --version
+          python3 -B tests/reference/compare_native.py
