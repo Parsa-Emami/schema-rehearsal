@@ -38,6 +38,19 @@ class StableContractTests(unittest.TestCase):
             self.assertEqual(result.returncode, expected_exit, result.stderr)
             self.assertEqual(json.loads(result.stdout), report)
 
+    def test_offline_lock_limit_is_inclusive_in_api_and_cli(self):
+        request = json.loads((ROOT / "examples/request-v1.json").read_text(encoding="utf-8"))
+        request["input"]["lock_budget_ms"] = 200
+        for ms, status, codes, rc in ((200, "ok", [], 0),
+                                      (201, "findings", ["lock_budget_exceeded"], 1)):
+            with self.subTest(ms=ms):
+                request["input"]["lock_ms"] = ms
+                report = run_request(request)
+                self.assertEqual(report["status"], status)
+                self.assertEqual([f["code"] for f in report["findings"]], codes)
+                self.assertEqual(exit_code(report), rc)
+                self.assert_cli_matches(request, report, rc)
+
     def test_removed_table_keeps_column_and_old_client_findings_in_order(self):
         expected = [
             {"code": "column_removed", "table": "orders", "column": "id"},
