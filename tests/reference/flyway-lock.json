@@ -1,0 +1,58 @@
+[
+  {
+    "group": "org.flywaydb",
+    "artifact": "flyway-core",
+    "version": "11.7.2",
+    "license": "Apache-2.0",
+    "sha256": "ff01fab3bcfd79e9345df191ecf82cbe1f9f65a757266158bd691564b1c1282c"
+  },
+  {
+    "group": "org.flywaydb",
+    "artifact": "flyway-database-postgresql",
+    "version": "11.7.2",
+    "license": "Apache-2.0",
+    "sha256": "1d586e14ea772c75613df2c27ddc20f5c065e8a32283815338611af82e48f9a2"
+  },
+  {
+    "group": "org.postgresql",
+    "artifact": "postgresql",
+    "version": "42.7.12",
+    "license": "BSD-2-Clause",
+    "sha256": "31fbf6f06b2217fb51d5100cee51b22625cc81640da0679b47914e54c1e6377c"
+  },
+  {
+    "group": "com.fasterxml.jackson.core",
+    "artifact": "jackson-annotations",
+    "version": "2.21",
+    "license": "Apache-2.0",
+    "sha256": "53ca085f4a150f703f49e1aabd935bd03b43e1ea3d55d135438292af22cef56b"
+  },
+  {
+    "group": "com.fasterxml.jackson.core",
+    "artifact": "jackson-core",
+    "version": "2.21.7",
+    "license": "Apache-2.0",
+    "sha256": "8c5623b98f32d5f7e1287ff61ed50e08ab7b11381e991fff89327faabba42261"
+  },
+  {
+    "group": "com.fasterxml.jackson.core",
+    "artifact": "jackson-databind",
+    "version": "2.21.7",
+    "license": "Apache-2.0",
+    "sha256": "1290c2795e93e8a6861a6c4d9ff0d844d32f5ea178362cb2721edf5561e828b1"
+  },
+  {
+    "group": "com.fasterxml.jackson.dataformat",
+    "artifact": "jackson-dataformat-toml",
+    "version": "2.21.7",
+    "license": "Apache-2.0",
+    "sha256": "0485ebff27d1145b228de378259f3060a7ba794e6d75f66ae2cd2db8ab9a395f"
+  },
+  {
+    "group": "com.fasterxml.jackson.datatype",
+    "artifact": "jackson-datatype-jsr310",
+    "version": "2.21.7",
+    "license": "Apache-2.0",
+    "sha256": "5989b937f0aa5b6407e7a061077c9bfcac0590dc0a32e54b2fac6a3e2d49e812"
+  }
+]
