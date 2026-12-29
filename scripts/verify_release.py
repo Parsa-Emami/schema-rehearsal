@@ -1,12 +1,15 @@
 """Check a candidate's bytes, inventory and packaged consumer behavior."""
 import argparse
+import gzip
 import hashlib
 import json
 import re
 import runpy
 import subprocess
 import sys
+import tarfile
 import tempfile
+import zlib
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -14,10 +17,27 @@ ACCEPT = runpy.run_path(str(ROOT / "scripts/acceptance.py"))
 RELEASE = runpy.run_path(str(ROOT / "scripts/release.py"))
 
 
+def verify_source(archive, tag, commit):
+    """Compare the exact tar stream with the independently selected Git revision."""
+    with tempfile.TemporaryFile() as reference:
+        subprocess.run(["git", "--no-replace-objects", "archive", "--format=tar",
+                        f"--prefix=schema-rehearsal-{tag}/", commit],
+                       cwd=ROOT, stdout=reference, stderr=subprocess.PIPE, check=True)
+        reference.seek(0)
+        with gzip.open(archive, "rb") as candidate:
+            while chunk := reference.read(65536):
+                if candidate.read(len(chunk)) != chunk:
+                    raise ValueError("archive differs from source revision")
+            if candidate.read(1):
+                raise ValueError("unexpected trailing archive contents")
+
+
 def verify(directory, tag, commit, live=False):
     if not RELEASE["valid_tag"](tag) or not re.fullmatch("[0-9a-f]{40}", commit):
         raise ValueError("invalid tag or source revision")
     archive, hashes = ACCEPT["verify_artifacts"](directory, tag)
+    # Do not run packaged code on the strength of a self-reported SBOM commit.
+    verify_source(archive, tag, commit)
     bom = json.loads((directory / "sbom.cdx.json").read_text(encoding="utf-8"))
     component = bom["metadata"]["component"]
     image = bom["components"][0]
@@ -48,7 +68,7 @@ def verify(directory, tag, commit, live=False):
         work.mkdir()
         checks = ACCEPT["accept"](root, work, live)
     return {"verification_version": 1, "status": "ok", "tag": tag, "source_commit": commit,
-            "hashes": hashes, "checks": checks, "live": live,
+            "hashes": hashes, "checks": checks, "live": live, "source_archive_verified": True,
             "signed_attestations_verified": False, "full_image_sbom_verified": False}
 
 
@@ -63,7 +83,7 @@ def main():
         print(json.dumps(verify(args.directory, args.tag, args.commit, args.live), sort_keys=True))
         return 0
     except (ValueError, RuntimeError, OSError, KeyError, IndexError, TypeError,
-            subprocess.SubprocessError):
+            EOFError, zlib.error, tarfile.TarError, subprocess.SubprocessError):
         print(json.dumps({"verification_version": 1, "status": "error", "error": "verification_failed"}))
         return 2
 
