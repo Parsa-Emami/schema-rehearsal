@@ -119,7 +119,9 @@ jobs:
           SOURCE_SHA: ${{ needs.preflight.outputs.source }}
         run: |
           test "$SOURCE_SHA" = "$(gh api "repos/$GITHUB_REPOSITORY/branches/main" --jq .commit.sha)"
+          python3 scripts/prerelease_notes.py "$RELEASE_TAG" "$SOURCE_SHA" > "$RUNNER_TEMP/prerelease.md"
           if [[ "$GITHUB_EVENT_NAME" == workflow_dispatch ]]; then
             gh api --method POST "repos/$GITHUB_REPOSITORY/git/refs" -f ref="refs/tags/$RELEASE_TAG" -f sha="$SOURCE_SHA"
           fi
-          gh release create "$RELEASE_TAG" --verify-tag --draft --prerelease --notes-file docs/beta-release-notes.md --title "$RELEASE_TAG" dist/*.tar.gz dist/SHA256SUMS dist/sbom.cdx.json
+          test "$SOURCE_SHA" = "$(gh api "repos/$GITHUB_REPOSITORY/commits/$RELEASE_TAG" --jq .sha)"
+          gh release create "$RELEASE_TAG" --verify-tag --draft --prerelease --notes-file "$RUNNER_TEMP/prerelease.md" --title "$RELEASE_TAG" dist/*.tar.gz dist/SHA256SUMS dist/sbom.cdx.json

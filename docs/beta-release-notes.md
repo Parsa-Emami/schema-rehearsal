@@ -1,4 +1,4 @@
-# SchemaRehearsal — v0.1.0-beta.1 candidate
+# SchemaRehearsal candidate
 
 **Pre-release candidate — not stable or production-ready.** This document is preparation material, not a published release or evidence of signed artifacts.
 
@@ -7,6 +7,7 @@
 - Standard-library offline evaluator and versioned local CLI/Python API.
 - Seven fixed synthetic PostgreSQL scenarios with snapshots, client probes and observed lock bounds.
 - Experimental static evidence workspace and restricted Flyway-style import.
+- Source archive comparison against the selected Git revision before consumer checks.
 - SHA-256 evidence checks, synthetic benchmark corpus and regression comparator.
 - Clean archive acceptance on Linux, Windows and macOS (offline); Linux live acceptance.
 - English onboarding, reference documentation and troubleshooting.

@@ -1,3 +1,4 @@
+import gzip
 import json
 import os
 import runpy
@@ -13,9 +14,41 @@ ROOT = Path(__file__).resolve().parents[1]
 RELEASE = runpy.run_path(str(ROOT / "scripts/release.py"))
 ACCEPT = runpy.run_path(str(ROOT / "scripts/acceptance.py"))
 SCAN = runpy.run_path(str(ROOT / "scripts/check_image_scan.py"))
+VERIFY = runpy.run_path(str(ROOT / "scripts/verify_release.py"))
 
 
 class ReleasePolicyTests(unittest.TestCase):
+    def test_source_check_precedes_consumer_execution(self):
+        tag = "v0.1.0-beta.1"
+        with tempfile.TemporaryDirectory() as tmp:
+            base = Path(tmp)
+            env = dict(os.environ)
+            env.pop("GITHUB_OUTPUT", None)
+            command = [sys.executable, "-B", str(ROOT / "scripts/release.py"), tag,
+                       "--output-dir", str(base)]
+            subprocess.run(command, cwd=ROOT, env=env, check=True)
+            commit = subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=ROOT, text=True).strip()
+            archive, _ = ACCEPT["verify_artifacts"](base, tag)
+            VERIFY["verify_source"](archive, tag, commit)
+            # A rebuilt inventory can agree with repacked bytes but still differ from Git.
+            original = gzip.decompress(archive.read_bytes())
+            for changed in (original[:-1], original + b"extra", b"!" + original[1:]):
+                archive.write_bytes(gzip.compress(changed, mtime=0))
+                sbom = base / "sbom.cdx.json"
+                bom = json.loads(sbom.read_text(encoding="utf-8"))
+                bom["serialNumber"] = RELEASE["sbom_serial"](bom, ACCEPT["sha"](archive))
+                sbom.write_text(json.dumps(bom), encoding="utf-8")
+                (base / "SHA256SUMS").write_text("".join(
+                    ACCEPT["sha"](p) + "  " + p.name + "\n" for p in (archive, sbom)), encoding="ascii")
+                ACCEPT["verify_artifacts"](base, tag)
+                with self.assertRaisesRegex(ValueError, "archive"):
+                    VERIFY["verify"](base, tag, commit)
+            rejected = subprocess.run(
+                [sys.executable, "-B", str(ROOT / "scripts/verify_release.py"), str(base),
+                 "--tag", tag, "--commit", commit], cwd=ROOT, capture_output=True, text=True)
+            self.assertEqual(rejected.returncode, 2)
+            self.assertEqual(json.loads(rejected.stdout)["error"], "verification_failed")
+
     def test_serial_tracks_archive_and_inventory_independent_of_key_order(self):
         serial = RELEASE["sbom_serial"]
         inventory = {"specVersion": "1.6", "bomFormat": "CycloneDX"}
