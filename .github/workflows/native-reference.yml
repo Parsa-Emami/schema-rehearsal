@@ -5,6 +5,7 @@ on:
       - 'tests/reference/**'
       - 'examples/migrations/**'
       - 'migration_adapter.py'
+      - 'docs/r10-integrations.md'
       - 'rehearse.py'
       - '.github/workflows/native-reference.yml'
   push:
@@ -13,6 +14,7 @@ on:
       - 'tests/reference/**'
       - 'examples/migrations/**'
       - 'migration_adapter.py'
+      - 'docs/r10-integrations.md'
       - 'rehearse.py'
       - '.github/workflows/native-reference.yml'
   workflow_dispatch:

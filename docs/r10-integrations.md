@@ -84,3 +84,8 @@ the JDBC authentication libraries and Jackson number parsers. The test
 downloads and hashes the jars in a temporary directory. No jar is shipped
 in the source release. The CI advisory query covers the eight coordinates,
 not every embedded library, the OS or the PostgreSQL distribution.
+
+The [first hosted comparison](https://github.com/Parsa-Emami/schema-rehearsal/actions/runs/52517444123/job/162478112372)
+ran with JDK 21 and PostgreSQL 16.16. All three cases matched the table,
+the OSV query checked all eight coordinates, and the temporary cluster was
+removed. This evidence covers that specific revision and reference set.

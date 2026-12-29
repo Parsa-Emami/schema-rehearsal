@@ -11,7 +11,7 @@ from contracts import read_document
 from schema_rehearsal import encode, export_new
 
 CHECKS = ("tests", "archive-platforms", "supply-chain")
-RESULTS = frozenset(("success", "failure", "cancelled", "skipped"))
+RESULTS = frozenset(("success", "failure", "cancelled", "skipped", "abandoned"))
 TAG = re.compile(r"v(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)(?:-(beta|rc)\.([1-9][0-9]*))?")
 
 
