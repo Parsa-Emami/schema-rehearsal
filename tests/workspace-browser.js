@@ -11,7 +11,9 @@ const wait = async predicate => {
 };
 async function run() {
   const d = frame.contentDocument, w = frame.contentWindow, $ = id => d.getElementById(id);
+  $("demo").focus();
   $("demo").click();
+  assert(d.activeElement === $("report-title"), "demo heading did not receive focus");
   assert(!$("report").hidden, "demo not visible");
   assert($("source").textContent.includes("FABRICATED"), "demo not labelled");
   assert($("schema").textContent.includes("payload"), "schema diff absent");
@@ -21,7 +23,9 @@ async function run() {
   $("filter").value = "column_removed";
   $("filter").dispatchEvent(new w.Event("input"));
   assert($("finding-count").textContent.startsWith("1 of"), "filter failed");
+  $("clear").focus();
   $("clear").click();
+  assert(d.activeElement === $("clear"), "clear lost focus");
   assert($("report").hidden && !$("raw").textContent, "clear failed");
   function importText(text) {
     const transfer = new w.DataTransfer();
@@ -34,6 +38,7 @@ async function run() {
     findings: [{code: "column_removed", table: payload, column: "x"}],
     evidence: {lock_ms: 20, lock_budget_ms: 200}, error: null}));
   await wait(() => !$("report").hidden);
+  assert(d.activeElement === $("report-title"), "import did not focus report heading");
   assert($("findings").textContent.includes(payload), "literal report content absent");
   assert(!$("findings").querySelector("img"), "untrusted markup interpreted");
   importText('{"schema_version":1,"schema_version":2}');

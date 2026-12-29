@@ -32,6 +32,40 @@ Run reports have schema_version, mode, status, findings, evidence and error fiel
 
 Error codes: invalid_arguments, input_io, input_too_large, duplicate_key, invalid_json, unsupported_version, invalid_request, execution_failed, export_failed, internal_error. Invalid requests cannot start Docker. Help/version are human-readable; schema/validate/upgrade have command-specific successful JSON rather than report envelopes. The run command always emits the report on stdout, including when findings exist. Output files use an atomic no-overwrite hard link in the destination directory; use a local filesystem supporting hard links and choose a fresh destination. No parent directories are created. Export failure returns exit 2 and an error report. Inspect evidence before sharing: offline findings may contain supplied schema identifiers.
 
+## Reproduce the offline lock limit
+
+A lock that lasts exactly as long as its budget is allowed. One millisecond
+more produces a finding. From the repository root, run this example in a
+POSIX shell. It uses the additive change from the checked-in v1 request
+and writes only to a temporary directory.
+
+```sh
+python3 - <<'PYTHON'
+import json, subprocess, sys, tempfile
+from pathlib import Path
+
+request = json.loads(Path("examples/request-v1.json").read_text(encoding="utf-8"))
+request["input"]["lock_budget_ms"] = 200
+with tempfile.TemporaryDirectory() as folder:
+    path = Path(folder) / "request.json"
+    for ms in (200, 201):
+        request["input"]["lock_ms"] = ms
+        path.write_text(json.dumps(request), encoding="utf-8")
+        run = subprocess.run([sys.executable, "schema_rehearsal.py", "run", str(path)],
+                             capture_output=True, text=True, timeout=30)
+        report = json.loads(run.stdout)
+        print(ms, run.returncode, report["status"], [f["code"] for f in report["findings"]])
+PYTHON
+```
+
+| Supplied lock | CLI exit | Report status | Finding codes |
+| --- | --- | --- | --- |
+| 200 ms | 0 | `ok` | none |
+| 201 ms | 1 | `findings` | `lock_budget_exceeded` |
+
+The second exit belongs to the child CLI. The example prints both results
+and finishes normally. Neither input measures a live PostgreSQL lock.
+
 ## In-process Python API
 
 ```python

@@ -20,6 +20,32 @@ node --test tests/workspace.test.cjs
 
 The required CI job also runs a local headless Chrome browser harness testing mobile layout, illustrative report, lock meters, filtering, clearing, malicious markup as text, invalid import and request creation. It is not a comprehensive cross-browser or assistive-technology certification.
 
+## Keyboard reproduction
+
+Observed on Linux in headless Chromium 158.0.8127.0 at 360 × 800 and
+1440 × 800 CSS pixels, using the local static server above. Generate a
+synthetic input first, using a fresh output path in the repository root.
+
+```sh
+python3 schema_rehearsal.py run examples/request-v1.json --output keyboard-report.json
+```
+
+1. Open a fresh workspace. Press Tab to reach **Skip to content**, Enter
+   to follow it and Tab to reach **Report file**.
+2. Press Enter to open the file chooser. Select `keyboard-report.json`.
+   Focus moved to **Evidence report**. Shift+Tab returned to **Clear**.
+   Enter hid the report and left focus on **Clear**.
+3. Press Shift+Tab and Space to load the illustrative demo. Focus moved
+   to the report heading again. Press Tab to reach **Filter finding codes**.
+   Typing `column_removed` left one of the three demo findings visible.
+4. Press Shift+Tab, then Enter to clear the demo. Tab reached **Scenario**.
+   Both viewport widths fit without horizontal page scrolling.
+
+The test sent browser keystrokes and supplied the synthetic file through
+the chooser event. Native file-picker navigation, assistive technologies
+and other browsers were outside this check. No keyboard trap was observed
+on this route. This is a maintainer regression check, not pilot feedback.
+
 ## Pilot gate
 
 R09 is an experimental prototype, not a validated product decision. Recruit at least three candidate users from R03/R13. Have them triage the same passing, destructive and rollback reports with CLI and workspace, record completion time, interpretation errors, task completion and feedback, and obtain consent before recording observations. Advance the workspace only if evidence shows improved triage without worse interpretation accuracy. No pilot results are claimed.

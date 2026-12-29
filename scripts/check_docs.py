@@ -11,7 +11,7 @@ from urllib.parse import unquote, urlsplit
 ROOT = Path(__file__).resolve().parents[1]
 REPO = "https://github.com/Parsa-Emami/schema-rehearsal/blob/main/"
 GUIDES = ("README.md", "CONTRIBUTING.md", "SECURITY.md", "docs/getting-started.md",
-          "docs/cli.md", "docs/python-api.md", "docs/troubleshooting.md",
+          "docs/cli.md", "docs/r09-workspace.md", "docs/python-api.md", "docs/troubleshooting.md",
           "docs/development.md", "docs/release.md", "docs/architecture.md",
           "docs/adr/0002-local-contract-and-isolation.md", "docs/r15-beta-release.md",
           "docs/beta-release-notes.md", "docs/r15-closure.md", "docs/r15-closure-02.md", "docs/r15-closure-03.md", "docs/r15-final.md", "docs/r16-stable-readiness.md", "docs/support-policy.md", "docs/r16-closure.md", "docs/community.md", "docs/contribution-tasks.md", "docs/adoption-metrics.md", "docs/tutorial-first-evidence.md", "docs/maintenance.md", "docs/r18-roadmap-review.md")
